@@ -1,15 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 //! Opening terminals in a specific pane split target for drag/drop.
-
+use super::super::super::state::CorvusApp;
+use super::labels::{folder_label, ssh_label};
+use crate::i18n::keys;
 use crate::model::ids::{PaneId, TabId};
 use crate::model::pane::PaneSpec;
 use crate::model::split::Axis;
 use crate::terminal::PaneRuntime;
-
-use super::super::super::state::CorvusApp;
-use super::labels::{folder_label, ssh_label};
-
 impl CorvusApp {
     /// Splits a pane in `tab` with a new spec placed before/after `target`.
     #[allow(clippy::too_many_arguments)]
@@ -43,12 +41,14 @@ impl CorvusApp {
                 true
             }
             Err(error) => {
-                self.notice = Some(format!("no se pudo dividir: {error}"));
+                self.notice = Some(self.trf(
+                    keys::notice::NOTICE_SPLIT_FAILED,
+                    &[("error", &error.to_string())],
+                ));
                 false
             }
         }
     }
-
     /// Opens a canonical folder path as a split in `tab` at `target`.
     pub fn open_folder_in_split(
         &mut self,
@@ -58,8 +58,8 @@ impl CorvusApp {
         path: &std::path::Path,
         new_first: bool,
     ) -> bool {
-        let Ok(canonical) = crate::app::open_folder(path) else {
-            self.notice = Some(String::from("carpeta invalida"));
+        let Ok(canonical) = crate::app::open_folder(path, self.language) else {
+            self.notice = Some(self.tr(keys::notice::NOTICE_FOLDER_INVALID).to_owned());
             return false;
         };
         let label = folder_label(&canonical);
@@ -73,7 +73,6 @@ impl CorvusApp {
             false,
         )
     }
-
     /// Opens an SSH profile as a pending split in `tab` (never auto-connects).
     pub fn open_ssh_pending_in_split(
         &mut self,

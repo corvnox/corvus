@@ -26,7 +26,10 @@ impl Application {
             );
             return;
         }
-        if (self.app.dirty || self.app.frames < 2 || self.app.cursor_anim_active())
+        if (self.app.dirty
+            || self.app.frames < 2
+            || self.app.cursor_anim_active()
+            || self.app.is_animating())
             && let Some(window) = &self.window
         {
             window.request_redraw();

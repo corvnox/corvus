@@ -2,6 +2,7 @@
 
 //! Tab detach action (session state saved before closing the tab).
 
+use crate::i18n::keys;
 use crate::model::ids::TabId;
 
 use super::super::super::state::CorvusApp;
@@ -16,6 +17,6 @@ impl CorvusApp {
             .unwrap_or_default();
         self.persist();
         self.close_tab(tab);
-        self.notice = Some(format!("sesion separada: {title} (estado guardado)"));
+        self.notice = Some(self.trf(keys::notice::NOTICE_DETACHED, &[("title", &title)]));
     }
 }

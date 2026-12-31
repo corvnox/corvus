@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-//! Command palette result rows with selection highlight and hit rects.
+//! Command palette result rows with scroll window and selection display.
 
 use window::ui::Canvas;
 
@@ -10,7 +10,7 @@ use crate::ui::hit::HitMap;
 use crate::ui::model::PaletteView;
 use crate::ui::palette::Palette;
 
-use super::controls;
+use super::palette_row::paint_row;
 
 #[allow(clippy::too_many_arguments)]
 pub(super) fn paint(
@@ -25,44 +25,26 @@ pub(super) fn paint(
     fonts: &mut UiFonts,
     scale: f32,
 ) {
-    for (index, (title, shortcut)) in view.items.iter().take(9).enumerate() {
+    let visible = 8usize;
+    let offset = view.selected.saturating_sub(visible.saturating_sub(1));
+    hit.palette_offset = offset;
+    for (slot, item) in view.items.iter().enumerate().skip(offset).take(visible) {
         let row = Rect::new(
             rect.x + pad,
             row_y,
             rect.width.saturating_sub(pad as u32 * 2),
             row_h,
         );
-        if index == view.selected {
-            controls::panel(
-                canvas,
-                row,
-                palette.sidebar_row_selected,
-                palette.accent,
-                (6.0 * scale).max(3.0),
-            );
-        }
-        let y_center = row.y + (row.height / 2) as i32;
-        let shortcut_w = fonts.small.measure(shortcut);
-        let title_max = row.width.saturating_sub(shortcut_w + 32);
-        controls::label(
+        let painted = paint_row(
             canvas,
-            &mut fonts.body,
-            title,
-            row.x + 10,
-            y_center,
-            palette.fg,
-            title_max,
+            item,
+            row,
+            slot == view.selected,
+            palette,
+            fonts,
+            scale,
         );
-        controls::label(
-            canvas,
-            &mut fonts.small,
-            shortcut,
-            row.right() - 10 - shortcut_w as i32,
-            y_center,
-            palette.muted,
-            shortcut_w + 4,
-        );
-        hit.palette_rows.push(row);
+        hit.palette_rows.push(painted);
         row_y += row_h as i32;
     }
 }

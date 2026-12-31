@@ -7,4 +7,4 @@ mod catalog;
 mod table;
 
 pub use action::CommandAction;
-pub use catalog::{Command, catalog, filter_commands};
+pub use catalog::{Command, catalog, catalog_for, filter_commands, filter_commands_for};

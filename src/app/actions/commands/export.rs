@@ -3,6 +3,7 @@
 //! Scrollback export action writing an XDG state text file.
 
 use crate::app::state::CorvusApp;
+use crate::i18n::keys;
 use crate::terminal::{export_text, save_export};
 
 /// Exports the active pane scrollback to an XDG state export file.
@@ -16,7 +17,7 @@ pub(super) fn export_active_scrollback(app: &mut CorvusApp) {
         return;
     };
     let Some(session) = &runtime.session else {
-        app.notice = Some(String::from("no hay sesion activa para exportar"));
+        app.notice = Some(app.tr(keys::notice::NOTICE_NO_SESSION).to_owned());
         return;
     };
     let (text, truncated) = export_text(session.pane());
@@ -28,13 +29,23 @@ pub(super) fn export_active_scrollback(app: &mut CorvusApp) {
     let file = dir.join(format!("session-{}-{}.txt", tab_id.get(), pane.get()));
     match save_export(&file, &text) {
         Ok(()) => {
-            app.notice = Some(format!(
-                "scrollback exportado{}: {}",
-                if truncated { " (truncado)" } else { "" },
-                file.display()
+            let suffix = if truncated {
+                app.tr(keys::notice::NOTICE_EXPORT_TRUNCATED).to_owned()
+            } else {
+                String::new()
+            };
+            let path = file.display().to_string();
+            app.notice = Some(app.trf(
+                keys::notice::NOTICE_EXPORTED,
+                &[("truncated", &suffix), ("path", &path)],
             ));
         }
-        Err(error) => app.notice = Some(format!("export fallo: {error}")),
+        Err(error) => {
+            app.notice = Some(app.trf(
+                keys::notice::NOTICE_EXPORT_FAILED,
+                &[("error", &error.to_string())],
+            ))
+        }
     }
     app.dirty = true;
 }

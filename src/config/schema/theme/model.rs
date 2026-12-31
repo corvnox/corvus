@@ -56,4 +56,6 @@ pub struct ThemeConfig {
     pub divider_visual_width: u32,
     pub divider_radius: u32,
     pub background_mode: BackgroundMode,
+    /// Force opaque, high-contrast chrome states.
+    pub high_contrast: bool,
 }

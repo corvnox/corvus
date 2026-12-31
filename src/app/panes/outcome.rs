@@ -4,6 +4,7 @@
 
 use std::path::PathBuf;
 
+use crate::i18n::keys;
 use crate::model::ids::PaneId;
 use crate::terminal::PumpOutcome;
 
@@ -37,12 +38,15 @@ pub(super) fn apply_pump_outcome(app: &mut CorvusApp, pane: PaneId, outcome: Pum
         }
     }
     if outcome.attention && !active {
-        app.notice = Some(String::from("nueva actividad en una pestana"));
+        app.notice = Some(app.tr(keys::notice::NOTICE_NEW_ACTIVITY).to_owned());
     }
     if let Some(code) = outcome.exit {
         app.notice = Some(match code {
-            Some(code) => format!("sesion finalizada (codigo {code})"),
-            None => String::from("sesion finalizada"),
+            Some(code) => app.trf(
+                keys::notice::NOTICE_SESSION_EXITED_CODE,
+                &[("code", &code.to_string())],
+            ),
+            None => app.tr(keys::notice::NOTICE_SESSION_EXITED).to_owned(),
         });
         app.dirty = true;
     }

@@ -18,7 +18,7 @@ pub(super) fn paint(
     rect: Rect,
     scale: f32,
 ) {
-    let size = (24.0 * scale).round().max(16.0) as u32;
+    let size = (24.0 * scale).round().max(24.0) as u32;
     let gap = (2.0 * scale).round().max(1.0) as i32;
     if rect.height < size {
         return;
@@ -32,6 +32,7 @@ pub(super) fn paint(
         new_workspace,
         scale,
         model.hover.button == Some(ChromeButton::SidebarNewWorkspace),
+        model.hover.pressed_button == Some(ChromeButton::SidebarNewWorkspace),
     );
     header_icons::paint_new_workspace(canvas, palette, new_workspace, scale);
     hit.sidebar_new_workspace = Some(new_workspace);
@@ -43,6 +44,7 @@ pub(super) fn paint(
         new_terminal,
         scale,
         model.hover.button == Some(ChromeButton::SidebarNewTerminal),
+        model.hover.pressed_button == Some(ChromeButton::SidebarNewTerminal),
     );
     header_icons::paint_plus(canvas, new_terminal, scale, palette.fg);
     hit.sidebar_new_terminal = Some(new_terminal);
@@ -54,6 +56,7 @@ pub(super) fn paint(
         toggle_all,
         scale,
         model.hover.button == Some(ChromeButton::SidebarToggleAll),
+        model.hover.pressed_button == Some(ChromeButton::SidebarToggleAll),
     );
     header_icons::paint_toggle_all(canvas, palette, toggle_all, scale);
     hit.sidebar_toggle_all = Some(toggle_all);

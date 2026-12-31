@@ -40,7 +40,17 @@ pub fn on_mouse_move(app: &mut CorvusApp, x: f64, y: f64) {
     }
     let xi = x as i32;
     let yi = y as i32;
-    let overlay = app.modal.is_some() || app.palette.is_some() || app.context.is_some();
+    if app.context.is_some() {
+        let hover = app.hit.context_at(xi, yi);
+        if let Some(menu) = app.context.as_mut()
+            && menu.hover != hover
+        {
+            menu.hover = hover;
+            app.dirty = true;
+        }
+        return;
+    }
+    let overlay = app.modal.is_some() || app.palette.is_some();
     super::hover::update(app, xi, yi, overlay);
     if overlay {
         return;

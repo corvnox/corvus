@@ -3,27 +3,34 @@
 //! SSH edit form field labels and textual value extraction.
 
 use super::super::state::SshEditState;
+use crate::i18n::{Language, keys, text};
 
-const SSH_FIELDS: [&str; 13] = [
-    "Nombre",
-    "Host",
-    "Usuario",
-    "Puerto",
-    "Identity file",
-    "Jump host",
-    "CWD local",
-    "Titulo",
-    "Color",
-    "Tags",
-    "Usar agente",
-    "Pedir TTY",
-    "Forwardings",
-];
+fn field_keys() -> [&'static str; 13] {
+    [
+        keys::ssh::SSH_FIELD_NAME,
+        keys::ssh::SSH_FIELD_HOST,
+        keys::ssh::SSH_FIELD_USER,
+        keys::ssh::SSH_FIELD_PORT,
+        keys::ssh::SSH_FIELD_IDENTITY,
+        keys::ssh::SSH_FIELD_JUMP,
+        keys::ssh::SSH_FIELD_CWD,
+        keys::ssh::SSH_FIELD_TITLE,
+        keys::ssh::SSH_FIELD_COLOR,
+        keys::ssh::SSH_FIELD_TAGS,
+        keys::ssh::SSH_FIELD_AGENT,
+        keys::ssh::SSH_FIELD_TTY,
+        keys::ssh::SSH_FIELD_FORWARDINGS,
+    ]
+}
 
-/// Labels for the 13 SSH form fields.
+/// Localized labels for the 13 SSH form fields.
 #[must_use]
-pub fn ssh_field_labels() -> [&'static str; 13] {
-    SSH_FIELDS
+pub fn ssh_field_labels(lang: Language) -> [&'static str; 13] {
+    let mut labels = [""; 13];
+    for (slot, key) in labels.iter_mut().zip(field_keys()) {
+        *slot = text(lang, key);
+    }
+    labels
 }
 
 /// Current textual value of an SSH form field.

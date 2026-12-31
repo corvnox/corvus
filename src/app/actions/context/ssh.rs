@@ -4,6 +4,7 @@
 
 use super::super::super::modal::{ModalState, edit_ssh};
 use super::super::super::state::CorvusApp;
+use crate::i18n::keys;
 
 impl CorvusApp {
     /// Opens the SSH modal preloaded with an existing profile's edit form.
@@ -46,17 +47,28 @@ impl CorvusApp {
             }
             index += 1;
             if index > 32 {
-                self.notice = Some(String::from("demasiadas copias de perfil"));
+                self.notice = Some(
+                    self.tr(keys::notice::NOTICE_PROFILE_DUPLICATE_FAILED)
+                        .to_owned(),
+                );
                 return;
             }
         };
         match self.ssh_store.duplicate(source, &target) {
             Ok(()) => {
                 self.refresh_ssh();
-                self.notice = Some(format!("perfil duplicado: {target}"));
+                self.notice = Some(self.trf(
+                    keys::notice::NOTICE_PROFILE_DUPLICATED,
+                    &[("target", &target)],
+                ));
                 self.persist();
             }
-            Err(error) => self.notice = Some(format!("no se pudo duplicar: {error}")),
+            Err(error) => {
+                self.notice = Some(self.trf(
+                    keys::notice::NOTICE_PROFILE_DUPLICATE_FAILED,
+                    &[("error", &error.to_string())],
+                ))
+            }
         }
         self.dirty = true;
     }

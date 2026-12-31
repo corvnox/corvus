@@ -2,6 +2,7 @@
 
 //! Keyboard, IME and shortcut routing for the Corvus app.
 
+mod context;
 mod ime;
 mod inline;
 mod key;

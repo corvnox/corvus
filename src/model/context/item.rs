@@ -29,20 +29,26 @@ pub struct ContextMenuState {
     pub y: i32,
     /// Built menu items.
     pub items: Vec<ContextMenuItem>,
+    /// Hovered/keyboard-selected item index.
+    pub hover: Option<usize>,
+    /// First visible item index when scrolled.
+    pub scroll: usize,
     /// Computed popup rectangle from the last paint.
     pub bounds: Rect,
 }
 
 impl ContextMenuState {
-    /// Builds a popup state for `target` at `(x, y)`.
+    /// Builds a popup state for `target` at `(x, y)` in `lang`.
     #[must_use]
-    pub fn open(target: ContextTarget, x: i32, y: i32) -> Self {
-        let items = super::build_items(&target);
+    pub fn open(target: ContextTarget, x: i32, y: i32, lang: crate::i18n::Language) -> Self {
+        let items = super::build_items(&target, lang);
         Self {
             target,
             x,
             y,
             items,
+            hover: Some(0),
+            scroll: 0,
             bounds: Rect::default(),
         }
     }

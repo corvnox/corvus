@@ -66,6 +66,7 @@ impl ResolvedTheme {
             divider_visual_width: config.divider_visual_width.clamp(1, 8),
             divider_radius: config.divider_radius.clamp(0, 8),
             background_mode: config.background_mode,
+            high_contrast: config.high_contrast,
             preset_name: config.preset.as_str(),
         }
     }

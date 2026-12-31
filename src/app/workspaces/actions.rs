@@ -1,39 +1,39 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-
 //! Workspace lifecycle actions: new, close, focus, cycle, split, rename.
-
-use crate::model::ids::WorkspaceId;
-
 use super::super::state::CorvusApp;
-
+use crate::i18n::keys;
+use crate::model::ids::WorkspaceId;
 impl CorvusApp {
     /// Creates a new workspace with a default terminal tab and focuses it.
     pub fn new_workspace(&mut self) {
-        let title = format!("Workspace {}", self.workspace.spaces.len() + 1);
+        self.scroll.workspace = 0;
+        let title = self.trf(
+            keys::messages::WORKSPACE_DEFAULT,
+            &[("n", &(self.workspace.spaces.len() + 1).to_string())],
+        );
         if self.workspace.add_space(&title, None).is_none() {
-            self.notice = Some(String::from("limite de workspaces alcanzado"));
+            self.notice = Some(self.tr(keys::notice::NOTICE_WORKSPACE_LIMIT).to_owned());
             return;
         }
         self.open_default_tab();
         self.dirty = true;
         self.persist();
     }
-
     /// Focuses a workspace tab.
     pub fn focus_workspace(&mut self, workspace: WorkspaceId) {
+        self.scroll.workspace = 0;
         if self.workspace.focus_space(workspace) {
             self.dirty = true;
             self.persist();
         }
     }
-
     /// Cycles focus across workspaces.
     pub fn cycle_workspace(&mut self, backwards: bool) {
+        self.scroll.workspace = 0;
         self.workspace.cycle_space(backwards);
         self.dirty = true;
         self.persist();
     }
-
     /// Closes a workspace and drops all of its pane runtimes.
     pub fn close_workspace(&mut self, workspace: WorkspaceId) {
         let panes: Vec<_> = self
@@ -54,14 +54,12 @@ impl CorvusApp {
         self.dirty = true;
         self.persist();
     }
-
     /// Closes the focused workspace.
     pub fn close_active_workspace(&mut self) {
         if let Some(workspace) = self.workspace.active_space {
             self.close_workspace(workspace);
         }
     }
-
     /// Opens a new terminal tab in the given workspace and focuses it.
     pub fn new_terminal_in_workspace(&mut self, workspace: WorkspaceId) {
         if self.workspace.focus_space(workspace) {
@@ -69,7 +67,6 @@ impl CorvusApp {
             self.open_default_tab();
         }
     }
-
     /// Splits the active pane of a workspace, or opens a terminal if empty.
     pub fn split_in_workspace(&mut self, workspace: WorkspaceId, axis: crate::model::split::Axis) {
         if !self.workspace.focus_space(workspace) {
@@ -86,7 +83,6 @@ impl CorvusApp {
         let spec = crate::model::pane::PaneSpec::local(self.active_cwd());
         self.split_active(axis, spec);
     }
-
     /// Renames a workspace with sanitized bounded text.
     pub fn rename_workspace(&mut self, workspace: WorkspaceId, title: &str) {
         if self.workspace.rename_space(workspace, title) {

@@ -5,6 +5,7 @@
 use window::ui::Canvas;
 
 use crate::geometry::Rect;
+use crate::i18n::{Language, format, keys, text};
 use crate::ui::fonts::UiFonts;
 use crate::ui::model::SshView;
 use crate::ui::palette::Palette;
@@ -18,20 +19,22 @@ pub(super) fn paint_helper(
     pad: i32,
     palette: &Palette,
     fonts: &mut UiFonts,
+    lang: Language,
 ) {
     if let Some(helper) = &view.helper {
         let scale = (rect.height as f32 / 560.0).clamp(0.5, 2.0);
-        let text = format!("helper: {helper}");
-        let width = fonts.small.measure(&text);
+        let label = format(lang, keys::ssh::SSH_HELPER, &[("helper", helper)]);
+        let width = fonts.small.measure(&label);
         controls::label(
             canvas,
             &mut fonts.small,
-            &text,
+            &label,
             rect.right() - pad - (34.0 * scale) as i32 - width as i32,
             rect.y + pad + 8,
             palette.muted,
             width + 4,
         );
+        let _ = text(lang, keys::ssh::SSH_HELPER);
     }
 }
 

@@ -2,7 +2,8 @@
 
 //! Command palette filtering and selection state.
 
-use crate::model::palette::{Command, CommandAction, filter_commands};
+use crate::i18n::Language;
+use crate::model::palette::{Command, CommandAction, filter_commands_for};
 use crate::model::sidebar::MAX_QUERY_CHARS;
 
 /// Open palette query and selected row.
@@ -30,16 +31,16 @@ impl PaletteState {
         }
     }
 
-    /// Filtered commands for the current query.
+    /// Filtered commands for the current query in `lang`.
     #[must_use]
-    pub fn matches(&self) -> Vec<Command> {
-        filter_commands(&self.query)
+    pub fn matches(&self, lang: Language) -> Vec<Command> {
+        filter_commands_for(&self.query, lang)
     }
 
     /// Selected command action, if the list is non-empty.
     #[must_use]
-    pub fn selected_action(&self) -> Option<CommandAction> {
-        let matches = self.matches();
+    pub fn selected_action(&self, lang: Language) -> Option<CommandAction> {
+        let matches = self.matches(lang);
         matches
             .get(self.selected.min(matches.len().saturating_sub(1)))
             .map(|command| command.action)
@@ -60,8 +61,8 @@ impl PaletteState {
     }
 
     /// Moves the selection up/down within the filtered results.
-    pub fn move_selection(&mut self, delta: i32) {
-        let count = self.matches().len();
+    pub fn move_selection(&mut self, delta: i32, lang: Language) {
+        let count = self.matches(lang).len();
         if count == 0 {
             self.selected = 0;
             return;

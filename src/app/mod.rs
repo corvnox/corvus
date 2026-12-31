@@ -5,6 +5,7 @@
 mod geometry;
 mod input;
 mod modal;
+mod motion;
 mod navigation;
 mod options;
 mod palette;
@@ -16,10 +17,13 @@ mod tabs;
 mod view;
 mod workspaces;
 
+mod a11y;
 mod actions;
 mod drag;
 mod drop;
+mod i18n;
 mod inline;
+mod layouts;
 
 pub use options::AppOptions;
-pub use state::{CorvusApp, open_folder};
+pub use state::{CorvusApp, DragState, open_folder};

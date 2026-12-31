@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-//! Sidebar section dispatch and empty-state hint.
+//! Sidebar section dispatch, empty states and filtering hints.
 
 use window::ui::Canvas;
 
 use crate::geometry::Rect;
+use crate::i18n::{keys, text};
 use crate::model::sidebar::SidebarSection;
 use crate::ui::fonts::UiFonts;
 use crate::ui::hit::HitMap;
@@ -25,6 +26,7 @@ pub(crate) fn paint_entries(
     model: &ChromeModel,
     palette: &Palette,
     rect: Rect,
+    top: i32,
     bottom: i32,
     y: &mut i32,
     row_h: u32,
@@ -32,39 +34,42 @@ pub(crate) fn paint_entries(
 ) {
     let (shown, skipped) = match section {
         SidebarSection::Workspaces => (
-            paint_workspaces(canvas, hit, model, palette, rect, bottom, y, row_h, fonts),
+            paint_workspaces(
+                canvas, hit, model, palette, rect, top, bottom, y, row_h, fonts,
+            ),
             false,
         ),
         SidebarSection::Favorites => (
             paint_folders(
-                canvas, hit, model, palette, rect, bottom, y, row_h, fonts, true,
+                canvas, hit, model, palette, rect, top, bottom, y, row_h, fonts, true,
             ),
             false,
         ),
         SidebarSection::Recent => (
             paint_folders(
-                canvas, hit, model, palette, rect, bottom, y, row_h, fonts, false,
+                canvas, hit, model, palette, rect, top, bottom, y, row_h, fonts, false,
             ),
             false,
         ),
-        SidebarSection::Ssh => {
-            paint_ssh(canvas, hit, model, palette, rect, bottom, y, row_h, fonts)
-        }
+        SidebarSection::Ssh => paint_ssh(
+            canvas, hit, model, palette, rect, top, bottom, y, row_h, fonts,
+        ),
         SidebarSection::Profiles => (
-            paint_profiles(canvas, hit, model, palette, rect, bottom, y, row_h, fonts),
+            paint_profiles(
+                canvas, hit, model, palette, rect, top, bottom, y, row_h, fonts,
+            ),
             false,
         ),
     };
     if shown == 0 && !skipped {
+        let filtering = !model.sidebar.model.query.trim().is_empty();
+        let (label, icon) = if section == SidebarSection::Workspaces && filtering {
+            (text(model.lang, keys::common::SIDEBAR_NO_RESULTS), true)
+        } else {
+            (text(model.lang, keys::common::SIDEBAR_EMPTY_SECTION), false)
+        };
         hint_row(
-            canvas,
-            palette,
-            fonts,
-            rect,
-            bottom,
-            y,
-            row_h,
-            "Sin elementos",
+            canvas, palette, fonts, rect, top, bottom, y, row_h, label, icon,
         );
     }
 }

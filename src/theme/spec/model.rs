@@ -3,7 +3,7 @@
 //! ThemeSpec struct and preset lookup.
 
 use super::super::preset::ThemePreset;
-use super::tables::{BERLIN, DRACULA, LONDON, SOLARIZED};
+use super::tables::{BERLIN, DRACULA, LONDON, NORD, PAPER, SOLARIZED};
 
 /// Hex color tokens for one preset.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -59,6 +59,8 @@ impl ThemePreset {
             Self::London => &LONDON,
             Self::Dracula => &DRACULA,
             Self::SolarizedDark => &SOLARIZED,
+            Self::Nord => &NORD,
+            Self::Paper => &PAPER,
         }
     }
 }

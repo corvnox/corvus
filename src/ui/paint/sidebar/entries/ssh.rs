@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-//! SSH profile entries with accent dots or unavailable fallback.
+//! SSH profile entries with accent icons or unavailable fallback.
 
 use window::ui::Canvas;
 
 use crate::geometry::Rect;
+use crate::i18n::{keys, text};
 use crate::model::sidebar::{SidebarItem, matches_query};
 use crate::ui::fonts::UiFonts;
 use crate::ui::hit::HitMap;
@@ -20,6 +21,7 @@ pub(super) fn paint_ssh(
     model: &ChromeModel,
     palette: &Palette,
     rect: Rect,
+    top: i32,
     bottom: i32,
     y: &mut i32,
     row_h: u32,
@@ -31,10 +33,12 @@ pub(super) fn paint_ssh(
             palette,
             fonts,
             rect,
+            top,
             bottom,
             y,
             row_h,
-            "SSH no disponible",
+            text(model.lang, keys::common::SIDEBAR_SSH_UNAVAILABLE),
+            false,
         );
         return (0, true);
     }
@@ -55,9 +59,11 @@ pub(super) fn paint_ssh(
         if !row_at(
             canvas,
             hit,
+            model,
             palette,
             fonts,
             rect,
+            top,
             bottom,
             y,
             row_h,

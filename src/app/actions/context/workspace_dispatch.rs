@@ -14,10 +14,6 @@ impl CorvusApp {
             .space(workspace)
             .map(|space| space.title.clone())
             .unwrap_or_default();
-        self.modal = Some(rename_workspace_prompt(workspace, &title));
-    }
-
-    pub(super) fn dispatch_workspace_workspace_new(&mut self, workspace: WorkspaceId) {
-        self.new_terminal_in_workspace(workspace);
+        self.modal = Some(rename_workspace_prompt(workspace, &title, self.language));
     }
 }

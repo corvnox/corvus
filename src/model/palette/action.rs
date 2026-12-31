@@ -43,6 +43,8 @@ pub enum CommandAction {
     PreviousPane,
     /// Export the active pane scrollback to a file.
     ExportScrollback,
+    /// Paste clipboard text into the active pane after confirmation.
+    PasteClipboard,
     /// Quit Corvus.
     Quit,
 }

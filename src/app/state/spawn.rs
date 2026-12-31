@@ -2,6 +2,7 @@
 
 //! Pane runtime spawning for local, profile and confirmed SSH specs.
 
+use crate::i18n::keys;
 use crate::model::ids::PaneId;
 use crate::model::pane::PaneSpec;
 use crate::terminal::{PaneRuntime, SpawnContext, spawn_for};
@@ -23,7 +24,10 @@ impl CorvusApp {
                 self.runtimes.insert(pane, runtime);
             }
             Err(error) => {
-                self.notice = Some(format!("no se pudo abrir la sesion: {error}"));
+                self.notice = Some(self.trf(
+                    keys::notice::NOTICE_SESSION_OPEN_FAILED,
+                    &[("error", &error.to_string())],
+                ));
                 self.runtimes.insert(pane, PaneRuntime::pending());
             }
         }

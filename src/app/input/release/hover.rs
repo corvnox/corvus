@@ -2,6 +2,8 @@
 
 //! Computing pointer hover state for chrome controls and sidebar rows.
 
+use std::time::Instant;
+
 use crate::ui::model::{ChromeButton, ChromeHover};
 
 use super::super::super::state::CorvusApp;
@@ -40,11 +42,24 @@ pub(super) fn update(app: &mut CorvusApp, xi: i32, yi: i32, overlay: bool) {
             .find(|hit| hit.rect.contains(xi, yi))
             .map(|hit| hit.split);
         hover.button = button_at(app, xi, yi);
+        hover.workspace_close = app
+            .hit
+            .workspaces
+            .iter()
+            .find(|hit| hit.close.is_some_and(|close| close.contains(xi, yi)))
+            .map(|hit| hit.workspace);
+        hover.tab_close = app
+            .hit
+            .tabs
+            .iter()
+            .find(|hit| hit.close.is_some_and(|close| close.contains(xi, yi)))
+            .map(|hit| hit.tab);
     }
     hover.sidebar_resize = sidebar_resize;
     if app.hover != hover || app.hover_sidebar != sidebar_hover {
         app.hover = hover;
         app.hover_sidebar = sidebar_hover;
+        app.anim.hover_started = Instant::now();
         app.dirty = true;
     }
 }

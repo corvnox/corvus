@@ -39,12 +39,8 @@ pub fn on_key(
         super::palette::key(app, logical, text, escape);
         return;
     }
-    if app.context.is_some() {
-        app.context = None;
-        app.dirty = true;
-        if escape {
-            return;
-        }
+    if app.context.is_some() && super::context::key(app, logical, escape) {
+        return;
     }
     if app.search_focused {
         super::search::key(app, logical, text, escape);

@@ -3,6 +3,7 @@
 //! Sidebar state model.
 
 mod folders;
+mod query;
 mod state;
 mod workspaces;
 

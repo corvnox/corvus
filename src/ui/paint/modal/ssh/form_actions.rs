@@ -5,6 +5,7 @@
 use window::ui::Canvas;
 
 use crate::geometry::Rect;
+use crate::i18n::{Language, keys, text};
 use crate::ui::fonts::UiFonts;
 use crate::ui::hit::{HitMap, ModalHit};
 use crate::ui::palette::Palette;
@@ -20,6 +21,7 @@ pub(super) fn paint(
     palette: &Palette,
     fonts: &mut UiFonts,
     scale: f32,
+    lang: Language,
 ) {
     let btn_w = (104.0 * scale).round().max(68.0) as u32;
     let btn_y = content.bottom() - btn_h as i32;
@@ -29,7 +31,7 @@ pub(super) fn paint(
         canvas,
         &mut fonts.small,
         cancel,
-        "Cancelar",
+        text(lang, keys::common::COMMON_CANCEL),
         palette.control_bg(),
         palette.fg,
         5.0,
@@ -38,7 +40,7 @@ pub(super) fn paint(
         canvas,
         &mut fonts.small,
         save,
-        "Guardar",
+        text(lang, keys::common::COMMON_SAVE),
         palette.accent,
         palette.background,
         5.0,

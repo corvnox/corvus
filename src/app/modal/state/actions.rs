@@ -21,6 +21,13 @@ pub enum ConfirmAction {
     CloseWorkspace(WorkspaceId),
     /// Close a terminal tab after confirmation.
     CloseTab(TabId),
+    /// Paste clipboard text into a pane after confirmation.
+    PasteClipboard {
+        /// Target pane.
+        pane: PaneId,
+        /// Clipboard text to paste.
+        text: String,
+    },
     /// Paste quoted text into a pane after confirmation.
     PastePath {
         /// Target pane.
@@ -50,6 +57,14 @@ pub enum PromptPurpose {
     RenameWorkspace(WorkspaceId),
     /// Rename a terminal tab.
     RenameTab(TabId),
+    /// Edit a workspace accent color.
+    WorkspaceAccent(WorkspaceId),
+    /// Save the active workspace layout with a name.
+    SaveLayout(WorkspaceId),
+    /// Restore a saved workspace layout by name.
+    RestoreLayout(WorkspaceId),
+    /// Delete a saved workspace layout by name.
+    DeleteLayout(WorkspaceId),
 }
 
 /// Single-line prompt dialog state.

@@ -3,6 +3,7 @@
 //! Workspace mutations: workspace tabs, terminal tabs, splits and focus.
 
 mod cycle;
+mod layout;
 mod organize;
 mod panes;
 mod spaces;

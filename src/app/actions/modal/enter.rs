@@ -32,6 +32,7 @@ pub fn modal_enter(app: &mut CorvusApp) {
 }
 
 fn toggle_bool_field(app: &mut CorvusApp) -> bool {
+    let lang = app.language;
     let Some(ModalState::Ssh(inner)) = app.modal.as_mut() else {
         return false;
     };
@@ -47,7 +48,7 @@ fn toggle_bool_field(app: &mut CorvusApp) -> bool {
         "si"
     };
     let index = edit.focus;
-    let _ = ssh_set_field(edit, index, next);
+    let _ = ssh_set_field(edit, index, next, lang);
     inner.error = None;
     true
 }

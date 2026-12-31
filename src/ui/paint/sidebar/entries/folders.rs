@@ -20,6 +20,7 @@ pub(super) fn paint_folders(
     model: &ChromeModel,
     palette: &Palette,
     rect: Rect,
+    top: i32,
     bottom: i32,
     y: &mut i32,
     row_h: u32,
@@ -45,7 +46,8 @@ pub(super) fn paint_folders(
             SidebarItem::Recent(index)
         };
         if !row_at(
-            canvas, hit, palette, fonts, rect, bottom, y, row_h, &label, &detail, item, None, false,
+            canvas, hit, model, palette, fonts, rect, top, bottom, y, row_h, &label, &detail, item,
+            None, false,
         ) {
             break;
         }

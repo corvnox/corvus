@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-//! Capturing workspaces, terminal tabs and sidebar into a persisted document.
+//! Capturing workspaces, layouts, terminal tabs and sidebar into persisted DTOs.
 
+use crate::model::ids::WorkspaceId;
 use crate::model::sidebar::SidebarModel;
 use crate::model::workspace::Workspace;
 
-use super::super::model::{PersistedState, PersistedWorkspace, STATE_VERSION};
+use super::super::model::{PersistedLayout, PersistedState, PersistedWorkspace, STATE_VERSION};
 use super::tab::persist_tab;
 
 /// Captures the workspace hierarchy and sidebar into a sanitized document.
@@ -21,20 +22,21 @@ pub fn snapshot_with_window(
     sidebar: &SidebarModel,
     window: Option<(u32, u32)>,
 ) -> PersistedState {
+    snapshot_full(workspace, sidebar, window, Vec::new())
+}
+
+/// Captures workspace, sidebar, window size and saved layouts.
+#[must_use]
+pub fn snapshot_full(
+    workspace: &Workspace,
+    sidebar: &SidebarModel,
+    window: Option<(u32, u32)>,
+    layouts: Vec<PersistedLayout>,
+) -> PersistedState {
     let workspaces = workspace
         .spaces
         .iter()
-        .map(|space| PersistedWorkspace {
-            id: space.id.get(),
-            title: space.title.clone(),
-            accent: space.accent.clone(),
-            active_tab: space.active_tab.map(|id| id.get()),
-            tabs: space
-                .tabs
-                .iter()
-                .map(|tab| persist_tab(workspace, tab))
-                .collect(),
-        })
+        .map(|space| persist_space(workspace, space))
         .collect();
     PersistedState {
         version: STATE_VERSION,
@@ -54,6 +56,34 @@ pub fn snapshot_with_window(
         recent: paths_to_strings(&sidebar.recent),
         workspaces,
         tabs: Vec::new(),
+        layouts,
+    }
+}
+
+/// Captures one workspace's tabs as a persisted workspace snapshot.
+#[must_use]
+pub fn snapshot_workspace(
+    workspace: &Workspace,
+    space_id: WorkspaceId,
+) -> Option<PersistedWorkspace> {
+    let space = workspace.space(space_id)?;
+    Some(persist_space(workspace, space))
+}
+
+fn persist_space(
+    workspace: &Workspace,
+    space: &crate::model::workspace::Space,
+) -> PersistedWorkspace {
+    PersistedWorkspace {
+        id: space.id.get(),
+        title: space.title.clone(),
+        accent: space.accent.clone(),
+        active_tab: space.active_tab.map(|id| id.get()),
+        tabs: space
+            .tabs
+            .iter()
+            .map(|tab| persist_tab(workspace, tab))
+            .collect(),
     }
 }
 

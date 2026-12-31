@@ -20,16 +20,20 @@ pub(super) fn accent(raw: Option<&str>, palette: &Palette) -> Color {
         .unwrap_or(palette.accent)
 }
 
+#[allow(clippy::too_many_arguments)]
 pub(super) fn setup(
     canvas: &mut Canvas,
     palette: &Palette,
     rect: Rect,
     active: bool,
     hovered: bool,
+    pressed: bool,
     accent: Color,
     s: f32,
 ) -> Color {
-    let fill = if active {
+    let fill = if pressed {
+        Some(palette.pressed_overlay)
+    } else if active {
         Some(palette.sidebar_row_selected)
     } else if hovered {
         Some(palette.sidebar_row_hover)

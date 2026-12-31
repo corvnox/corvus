@@ -4,6 +4,7 @@
 
 use crate::model::sidebar::SidebarModel;
 use crate::model::workspace::Workspace;
+use crate::state::model::PersistedLayout;
 
 /// Validated state restored into live models.
 #[derive(Clone, Debug, PartialEq)]
@@ -14,4 +15,6 @@ pub struct RestoredState {
     pub sidebar: SidebarModel,
     /// Restored logical window size.
     pub window_size: Option<(u32, u32)>,
+    /// Validated saved layouts.
+    pub layouts: Vec<PersistedLayout>,
 }

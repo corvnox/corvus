@@ -23,6 +23,7 @@ impl Application {
         let app = &mut self.app;
         app.size = (size.width, size.height);
         app.pump_all();
+        app.sync_motion();
         let model = app.build_chrome_model(size.width, size.height);
         let Painted { canvas, hit } = paint(&model, &mut app.fonts);
         app.hit = hit;
@@ -69,6 +70,13 @@ impl Application {
             }
             app.smoke_reported = true;
             app.should_exit = true;
+        }
+        let icon = super::cursor::cursor_for(&self.app);
+        if self.cursor != Some(icon) {
+            if let Some(window) = &self.window {
+                window.set_cursor(icon);
+            }
+            self.cursor = Some(icon);
         }
         Ok(())
     }

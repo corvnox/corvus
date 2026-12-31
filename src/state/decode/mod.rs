@@ -2,6 +2,8 @@
 
 //! Validation and decoding of untrusted persisted state into models.
 
+mod layout;
+mod layouts;
 mod model;
 mod node;
 mod root;
@@ -10,5 +12,6 @@ mod tab;
 mod window;
 mod workspace;
 
+pub use layout::decode_layout_tabs;
 pub use model::RestoredState;
 pub use root::decode;

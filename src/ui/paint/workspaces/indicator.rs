@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-//! Workspace selected surface, compact underline and accent dot.
+//! Workspace selected surface, compact underline and workspace icon.
 
 use window::ui::{Canvas, Color};
 
 use crate::geometry::Rect;
+use crate::ui::icons;
 use crate::ui::model::WorkspaceTabItem;
 use crate::ui::palette::Palette;
 
@@ -33,12 +34,11 @@ pub(super) fn paint_selected(
 }
 
 #[allow(clippy::too_many_arguments)]
-pub(super) fn paint_dot(
+pub(super) fn paint_icon(
     canvas: &mut Canvas,
     item: &WorkspaceTabItem,
     inner: Rect,
     pad: i32,
-    center: i32,
     accent: Color,
     palette: &Palette,
     scale: f32,
@@ -48,10 +48,16 @@ pub(super) fn paint_dot(
     } else {
         accent
     };
-    canvas.circle(
-        (inner.x + pad) as f32 + 3.0 * scale,
-        center as f32,
-        (2.8 * scale).max(1.6),
-        color,
+    let size = (14.0 * scale).round().max(10.0) as u32;
+    let rect = Rect::new(
+        inner.x + pad,
+        inner.y + (inner.height.saturating_sub(size) / 2) as i32,
+        size,
+        size,
     );
+    if item.attention {
+        icons::attention(canvas, rect, color, scale);
+    } else {
+        icons::workspace(canvas, rect, color, scale);
+    }
 }

@@ -5,5 +5,6 @@
 mod bar;
 mod buttons;
 mod metrics;
+mod overflow;
 
 pub(crate) use bar::paint;

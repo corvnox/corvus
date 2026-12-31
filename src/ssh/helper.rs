@@ -2,7 +2,6 @@
 
 //! SSH helper detection and panel visibility fallback.
 
-use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
 
 use crate::config::SshConfig;
@@ -37,10 +36,7 @@ pub fn detect_helper(name: &str) -> Option<PathBuf> {
 }
 
 fn is_executable(path: &Path) -> bool {
-    let Ok(metadata) = std::fs::metadata(path) else {
-        return false;
-    };
-    metadata.is_file() && metadata.permissions().mode() & 0o111 != 0
+    crate::platform::is_executable(path)
 }
 
 /// Whether SSH UI should be visible given config, profile count and helper.

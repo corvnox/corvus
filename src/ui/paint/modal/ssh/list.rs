@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-//! SSH manager profile list frame and empty-state hint.
+//! SSH manager profile list frame, empty state and action row.
 
 use window::ui::Canvas;
 
 use crate::geometry::Rect;
+use crate::i18n::{Language, keys, text};
 use crate::ui::fonts::UiFonts;
 use crate::ui::hit::HitMap;
 use crate::ui::model::SshView;
@@ -23,16 +24,17 @@ pub(super) fn paint(
     palette: &Palette,
     fonts: &mut UiFonts,
     scale: f32,
+    lang: Language,
 ) {
-    let btn_h = (28.0 * scale).round().max(18.0) as u32;
+    let btn_h = (28.0 * scale).round().max(24.0) as u32;
     let list_bottom = content.bottom() - btn_h as i32 - (10.0 * scale) as i32;
-    let row_h = (32.0 * scale).round().max(20.0) as u32;
+    let row_h = (34.0 * scale).round().max(24.0) as u32;
     let max_rows = ((list_bottom - content.y).max(0) as u32 / row_h).max(1) as usize;
     if view.profiles.is_empty() {
         controls::label(
             canvas,
             &mut fonts.body,
-            "Sin perfiles SSH. Pulsa Nuevo para crear uno.",
+            text(lang, keys::ssh::SSH_EMPTY),
             content.x + 8,
             content.y + (22.0 * scale) as i32,
             palette.muted,
@@ -56,6 +58,6 @@ pub(super) fn paint(
     let gap = (6.0 * scale) as i32;
     let btn_w = ((content.width as i32 - gap * 5) / 6).max(52) as u32;
     list_actions::paint(
-        canvas, hit, content.x, btn_y, btn_w, btn_h, gap, palette, fonts,
+        canvas, hit, content.x, btn_y, btn_w, btn_h, gap, palette, fonts, lang,
     );
 }

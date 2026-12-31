@@ -54,6 +54,16 @@ impl Workspace {
         true
     }
 
+    /// Sets a workspace accent color (strict `#rrggbb` or clears it).
+    pub fn set_space_accent(&mut self, id: WorkspaceId, accent: Option<String>) -> bool {
+        let Some(space) = self.space_mut(id) else {
+            return false;
+        };
+        let clean = crate::model::tab::sanitize_accent(accent);
+        space.accent = clean;
+        true
+    }
+
     /// Renames a workspace with sanitized bounded text.
     pub fn rename_space(&mut self, id: WorkspaceId, title: &str) -> bool {
         let Some(space) = self.space_mut(id) else {

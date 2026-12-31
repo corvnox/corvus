@@ -53,6 +53,7 @@ pub(super) fn build_rows(app: &CorvusApp) -> Vec<SidebarRow> {
                 accent: space.accent.clone(),
                 active,
                 expanded,
+                chevron_phase: app.chevron_phase(space.id, expanded),
                 attention,
                 progress,
                 terminals: space.tabs.len(),

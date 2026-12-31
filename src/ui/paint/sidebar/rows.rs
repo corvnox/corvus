@@ -1,22 +1,31 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-
-//! Sidebar row painting: title, detail and status badge dot.
-
-use window::ui::{Canvas, Color};
-
+//! Generic sidebar row painting: surface, icon, title, detail and dot.
+use super::super::controls::{self, TextWeight};
+pub(super) use super::hint::paint_hint;
+use super::row_icon;
+use super::row_surface;
+use crate::config::Density;
 use crate::geometry::Rect;
 use crate::model::sidebar::SidebarItem;
 use crate::ui::fonts::UiFonts;
 use crate::ui::hit::HitMap;
 use crate::ui::palette::Palette;
-
-use super::super::controls;
-
-/// Row height for one sidebar entry at `scale`.
-pub(super) fn entry_row_height(scale: f32) -> u32 {
-    (34.0 * scale).round().max(22.0) as u32
+use window::ui::{Canvas, Color};
+/// Visual state flags for a generic sidebar row.
+#[derive(Clone, Copy, Default)]
+pub(super) struct RowVisual {
+    pub active: bool,
+    pub hovered: bool,
+    pub pressed: bool,
 }
-
+/// Row height for one sidebar entry at `scale` and density.
+pub(super) fn entry_row_height(scale: f32, density: Density) -> u32 {
+    let logical = match density {
+        Density::Comfortable => 34.0,
+        Density::Compact => 28.0,
+    };
+    (logical * scale).round().max(24.0) as u32
+}
 /// Paints one sidebar entry row and records its hit item.
 #[allow(clippy::too_many_arguments)]
 pub(super) fn paint_row(
@@ -29,66 +38,62 @@ pub(super) fn paint_row(
     detail: &str,
     item: SidebarItem,
     dot: Option<Color>,
-    active: bool,
+    state: RowVisual,
+    scale: f32,
 ) {
-    if active {
-        controls::panel(
-            canvas,
-            rect,
-            palette.row_selected(),
-            palette.accent,
-            (rect.height as f32 * 0.16).min(8.0),
+    row_surface::paint(canvas, palette, rect, state);
+    let pad = (8.0 * scale).round().max(4.0) as i32;
+    let icon_size = (16.0 * scale).round().max(12.0) as u32;
+    row_icon::paint_icon(
+        canvas,
+        &item,
+        Rect::new(rect.x + pad, rect.y, icon_size, rect.height),
+        palette,
+        scale,
+    );
+    if let Some(color) = dot {
+        canvas.circle(
+            (rect.x + pad + (icon_size / 2) as i32) as f32,
+            (rect.y + rect.height as i32 / 2) as f32,
+            3.0 * scale,
+            color,
         );
     }
-    let pad = (8.0 * fonts.small.height() as f32 / 12.0).max(4.0) as i32;
+    let text_x = rect.x + pad + (20.0 * scale) as i32;
     let max_w = rect
         .width
-        .saturating_sub((pad as u32) * 2 + if dot.is_some() { 16 } else { 0 });
+        .saturating_sub((text_x - rect.x) as u32 + pad as u32);
     let center = rect.y + (rect.height / 2) as i32;
-    let title_y = center - (fonts.small.height() as i32 / 2).max(4);
-    let detail_y = center + (fonts.small.height() as i32 / 2).max(4);
-    controls::label(
+    let title_y = center - (6.0 * scale) as i32;
+    let detail_y = center + (7.0 * scale) as i32;
+    let weight = if state.active {
+        TextWeight::Strong
+    } else {
+        TextWeight::Medium
+    };
+    let color = if state.active {
+        palette.tab_active_fg
+    } else {
+        palette.fg
+    };
+    controls::label_weighted(
         canvas,
         &mut fonts.body,
         label,
-        rect.x + pad,
+        text_x,
         title_y,
-        palette.fg,
+        color,
         max_w,
+        weight,
     );
     controls::label(
         canvas,
         &mut fonts.small,
         detail,
-        rect.x + pad,
+        text_x,
         detail_y,
         palette.muted,
         max_w,
     );
-    if let Some(color) = dot {
-        let cx = (rect.right() - 10) as f32;
-        let cy = center as f32;
-        canvas.circle(cx, cy, 3.5, color);
-    }
     hit.sidebar_items.push((rect, item));
-}
-
-/// Paints a muted informational row (empty state, unavailable helper).
-pub(super) fn paint_hint(
-    canvas: &mut Canvas,
-    palette: &Palette,
-    fonts: &mut UiFonts,
-    rect: Rect,
-    text: &str,
-) {
-    let y_center = rect.y + (rect.height / 2) as i32;
-    controls::label(
-        canvas,
-        &mut fonts.small,
-        text,
-        rect.x + 8,
-        y_center,
-        palette.muted,
-        rect.width.saturating_sub(16),
-    );
 }

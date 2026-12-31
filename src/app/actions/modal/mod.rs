@@ -9,6 +9,9 @@ mod keys;
 mod ssh_connect;
 mod ssh_ops;
 mod ssh_save;
+mod theme_edit;
+mod theme_files;
+mod theme_hit;
 mod theme_ops;
 
 pub use edit_keys::{modal_backspace, modal_text};

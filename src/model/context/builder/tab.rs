@@ -2,28 +2,50 @@
 
 //! Session and tab context menu items.
 
+use crate::i18n::keys::context as k;
+use crate::i18n::{Language, text};
 use crate::model::ids::{PaneId, TabId};
 
 use super::super::action::ContextAction;
 use super::super::item::ContextMenuItem;
 use super::item::item;
 
-pub(super) fn session_items(tab: TabId, pane: PaneId) -> Vec<ContextMenuItem> {
+pub(super) fn session_items(tab: TabId, pane: PaneId, lang: Language) -> Vec<ContextMenuItem> {
     vec![
         item(
-            "Enfocar sesión",
+            text(lang, k::CTX_FOCUS_SESSION),
             ContextAction::FocusSession { tab, pane },
             false,
         ),
-        item("Cerrar panel", ContextAction::ClosePane { tab, pane }, true),
+        item(
+            text(lang, k::CTX_CLOSE_PANE),
+            ContextAction::ClosePane { tab, pane },
+            true,
+        ),
     ]
 }
 
-pub(super) fn tab_items(tab: TabId) -> Vec<ContextMenuItem> {
+pub(super) fn tab_items(tab: TabId, lang: Language) -> Vec<ContextMenuItem> {
     vec![
-        item("Renombrar pestaña", ContextAction::RenameTab(tab), false),
-        item("Fijar/desfijar", ContextAction::TogglePin(tab), false),
-        item("Separar (detach)", ContextAction::DetachTab(tab), false),
-        item("Cerrar pestaña", ContextAction::CloseTab(tab), true),
+        item(
+            text(lang, k::CTX_RENAME_TAB),
+            ContextAction::RenameTab(tab),
+            false,
+        ),
+        item(
+            text(lang, k::CTX_TOGGLE_PIN),
+            ContextAction::TogglePin(tab),
+            false,
+        ),
+        item(
+            text(lang, k::CTX_DETACH),
+            ContextAction::DetachTab(tab),
+            false,
+        ),
+        item(
+            text(lang, k::CTX_CLOSE_TAB),
+            ContextAction::CloseTab(tab),
+            true,
+        ),
     ]
 }

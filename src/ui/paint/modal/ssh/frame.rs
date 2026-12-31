@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-//! SSH modal frame: box, header, content dispatch and footer.
+//! SSH modal frame: box, localized header, content dispatch and footer.
 
 use window::ui::Canvas;
 
 use crate::geometry::Rect;
+use crate::i18n::{keys, text};
 use crate::ui::fonts::UiFonts;
-use crate::ui::hit::{HitMap, ModalHit};
+use crate::ui::hit::HitMap;
 use crate::ui::layout::centered_modal;
 use crate::ui::model::{ChromeModel, SshView};
 use crate::ui::palette::Palette;
@@ -25,12 +26,14 @@ pub(crate) fn paint(
     fonts: &mut UiFonts,
 ) {
     let s = model.scale;
-    let rect = centered_modal(
+    let slide = ((1.0 - model.motion.overlay) * 6.0 * s) as i32;
+    let base = centered_modal(
         model.width,
         model.height,
         (700.0 * s).round() as u32,
         (560.0 * s).round() as u32,
     );
+    let rect = Rect::new(base.x, base.y + slide, base.width, base.height);
     controls::panel(
         canvas,
         rect,
@@ -43,29 +46,21 @@ pub(crate) fn paint(
     controls::label(
         canvas,
         &mut fonts.title,
-        "Gestionar SSH",
+        text(model.lang, keys::ssh::SSH_TITLE),
         rect.x + pad,
         rect.y + pad + 8,
         palette.fg,
         inner_w.saturating_sub((48.0 * s) as u32),
     );
+    let close_size = (24.0 * s).round().max(24.0) as u32;
     let close = Rect::new(
-        rect.right() - pad - (24.0 * s) as i32,
+        rect.right() - pad - close_size as i32,
         rect.y + pad,
-        (24.0 * s).round().max(16.0) as u32,
-        (24.0 * s).round().max(16.0) as u32,
+        close_size,
+        close_size,
     );
-    controls::button(
-        canvas,
-        &mut fonts.small,
-        close,
-        "x",
-        palette.control_bg(),
-        palette.fg,
-        5.0,
-    );
-    hit.modal.push((close, ModalHit::Close));
-    footer::paint_helper(canvas, view, rect, pad, palette, fonts);
+    super::super::close::paint(canvas, hit, close, palette, s);
+    footer::paint_helper(canvas, view, rect, pad, palette, fonts, model.lang);
     let content = Rect::new(
         rect.x + pad,
         rect.y + pad + (30.0 * s) as i32,
@@ -73,11 +68,20 @@ pub(crate) fn paint(
         rect.height.saturating_sub((78.0 * s) as u32 + pad as u32),
     );
     if let Some(confirm_view) = &view.confirm {
-        confirm::paint(canvas, hit, confirm_view, content, palette, fonts, s);
+        confirm::paint(
+            canvas,
+            hit,
+            confirm_view,
+            content,
+            palette,
+            fonts,
+            s,
+            model.lang,
+        );
     } else if let Some(edit) = &view.edit {
-        form::paint(canvas, hit, edit, content, palette, fonts, s);
+        form::paint(canvas, hit, edit, content, palette, fonts, s, model.lang);
     } else {
-        list::paint(canvas, hit, view, content, palette, fonts, s);
+        list::paint(canvas, hit, view, content, palette, fonts, s, model.lang);
     }
     footer::paint_footer(canvas, view, rect, pad, palette, fonts, s);
 }

@@ -4,6 +4,7 @@
 
 use serde::{Deserialize, Serialize};
 
+use super::layout::PersistedLayout;
 use super::tab::PersistedTab;
 use super::workspace::PersistedWorkspace;
 
@@ -44,6 +45,9 @@ pub struct PersistedState {
     /// Legacy version 1 flat tabs, read for migration only.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub tabs: Vec<PersistedTab>,
+    /// Saved workspace layouts (bounded, validated).
+    #[serde(default)]
+    pub layouts: Vec<PersistedLayout>,
 }
 
 impl Default for PersistedState {
@@ -61,6 +65,7 @@ impl Default for PersistedState {
             recent: Vec::new(),
             workspaces: Vec::new(),
             tabs: Vec::new(),
+            layouts: Vec::new(),
         }
     }
 }

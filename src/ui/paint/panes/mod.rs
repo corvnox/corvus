@@ -6,5 +6,6 @@ mod borders;
 mod divider;
 mod frame;
 mod placeholder;
+mod placeholder_text;
 
 pub(crate) use frame::paint;

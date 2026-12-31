@@ -2,6 +2,7 @@
 
 //! Modal dialog paint view variants.
 
+use super::dialog::{ConfirmView, PromptView};
 use crate::ssh::SshProfileView;
 use crate::theme::ThemePreset;
 
@@ -63,28 +64,22 @@ pub struct ThemeView {
     pub presets: Vec<(ThemePreset, bool)>,
     /// Selected preset.
     pub selected: ThemePreset,
+    /// Localized token group titles.
+    pub groups: Vec<&'static str>,
     /// Token label/value pairs.
     pub tokens: Vec<(String, String)>,
+    /// Numeric control label/value pairs.
+    pub numeric: Vec<(String, String)>,
+    /// Collapsed group flags.
+    pub collapsed: Vec<bool>,
     /// Focused token index.
     pub focus: Option<usize>,
+    /// Focused numeric index.
+    pub numeric_focus: Option<usize>,
+    /// Scroll offset in logical pixels.
+    pub scroll: i32,
+    /// Inline contrast status lines (label, ratio, ok).
+    pub contrast: Vec<(String, String, bool)>,
     /// Sanitized error message.
     pub error: Option<String>,
-}
-
-/// Confirmation dialog paint data.
-pub struct ConfirmView {
-    /// Dialog title.
-    pub title: String,
-    /// Body message.
-    pub body: String,
-    /// Optional command/argv preview.
-    pub preview: Option<String>,
-}
-
-/// Prompt dialog paint data.
-pub struct PromptView {
-    /// Dialog title.
-    pub title: String,
-    /// Current input value.
-    pub value: String,
 }

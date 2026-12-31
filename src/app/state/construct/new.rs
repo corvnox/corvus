@@ -1,18 +1,16 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-//! CorvusApp construction from options, config, SSH collection and restore.
+//! CorvusApp construction: options, config, state paths and restore flow.
 
-use std::collections::{BTreeMap, HashSet};
-use std::time::Instant;
-
-use super::super::{options::AppOptions, state::CorvusApp};
-use super::startup::open_folder;
+use super::super::super::options::AppOptions;
+use super::super::super::state::CorvusApp;
+use super::super::startup::open_folder;
+use super::assemble::{Seed, assemble};
+use crate::i18n::LanguageSetting;
 use crate::model::sidebar::SidebarModel;
-use crate::model::workspace::Workspace;
 use crate::ssh::SshStore;
 use crate::terminal::TerminalMetrics;
-use crate::theme::ResolvedTheme;
-use crate::ui::{fonts::UiFonts, hit::HitMap};
+use crate::ui::fonts::UiFonts;
 use crate::{config, error::CorvusError};
 
 impl CorvusApp {
@@ -37,48 +35,26 @@ impl CorvusApp {
             sidebar_width: config.ui.sidebar_width,
             ..SidebarModel::default()
         };
+        let locale = std::env::var("LC_ALL")
+            .or_else(|_| std::env::var("LC_MESSAGES"))
+            .or_else(|_| std::env::var("LANG"))
+            .ok();
+        let language = LanguageSetting::resolve(config.language, locale.as_deref());
         let metrics = TerminalMetrics::from_config(&config, 1.0);
         let fonts = UiFonts::new(1.0);
-        let mut app = Self {
-            theme: ResolvedTheme::resolve(&config.theme),
+        let mut app = assemble(Seed {
             config,
             config_path,
             state_path,
-            scale: 1.0,
+            language,
             metrics,
             fonts,
-            workspace: Workspace::new(),
             profiles,
             ssh_store,
             ssh,
             sidebar,
-            hover_sidebar: None,
-            last_sidebar_click: None,
-            hover: Default::default(),
-            chrome_drag: None,
-            pending_click: None,
-            inline_rename: None,
-            runtimes: BTreeMap::new(),
-            modal: None,
-            context: None,
-            palette: None,
-            notice: None,
-            search_focused: false,
-            drag: None,
-            hit: HitMap::default(),
-            chrome_canvas: None,
-            rendered_panes: HashSet::new(),
-            dirty: true,
-            should_exit: false,
             smoke: options.smoke,
-            frames: 0,
-            smoke_reported: false,
-            pointer: (0.0, 0.0),
-            modifiers: winit::keyboard::ModifiersState::empty(),
-            started: Instant::now(),
-            size: (1280, 800),
-            last_smoke: None,
-        };
+        });
         app.refresh_ssh();
         if options.smoke {
             app.setup_smoke();
@@ -88,7 +64,7 @@ impl CorvusApp {
             app.restore_state();
         }
         if let Some(dir) = options.open_dir.as_deref() {
-            match open_folder(dir) {
+            match open_folder(dir, app.language) {
                 Ok(path) => app.open_folder_tab(path),
                 Err(message) => app.notice = Some(message),
             }

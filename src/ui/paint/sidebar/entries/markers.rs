@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-//! Sidebar row focus ring, attention, and progress markers.
+//! Sidebar row focus ring, attention icon and progress bar.
 
-use window::ui::{Canvas, Color};
+use window::ui::Canvas;
 
 use crate::geometry::Rect;
+use crate::ui::icons;
 use crate::ui::palette::Palette;
 
 pub(super) fn focus(canvas: &mut Canvas, rect: Rect, palette: &Palette, s: f32) {
@@ -20,17 +21,15 @@ pub(super) fn focus(canvas: &mut Canvas, rect: Rect, palette: &Palette, s: f32) 
     );
 }
 
-pub(super) fn attention(
-    canvas: &mut Canvas,
-    cx: f32,
-    cy: f32,
-    palette: &Palette,
-    bg: Color,
-    s: f32,
-) {
-    canvas.circle(cx, cy, (3.6 * s).max(2.2), palette.attention);
-    canvas.circle(cx, cy, (1.8 * s).max(1.0), bg);
-    canvas.circle(cx, cy, (1.1 * s).max(0.8), palette.attention);
+pub(super) fn attention(canvas: &mut Canvas, cx: f32, cy: f32, palette: &Palette, s: f32) {
+    let size = (11.0 * s).round().max(8.0) as u32;
+    let rect = Rect::new(
+        (cx - size as f32 / 2.0) as i32,
+        (cy - size as f32 / 2.0) as i32,
+        size,
+        size,
+    );
+    icons::attention(canvas, rect, palette.attention, s);
 }
 
 pub(super) fn progress(canvas: &mut Canvas, rect: Rect, value: u8, palette: &Palette, s: f32) {
@@ -45,4 +44,11 @@ pub(super) fn progress(canvas: &mut Canvas, rect: Rect, value: u8, palette: &Pal
     let filled = (w * u32::from(value.min(100)) / 100) as i32;
     canvas.fill_rect(x, y, w as i32, h, palette.border);
     canvas.fill_rect(x, y, filled, h, palette.progress);
+    let icon_size = (9.0 * s).round().max(7.0) as u32;
+    icons::progress(
+        canvas,
+        Rect::new(x, y - icon_size as i32 - 2, icon_size, icon_size),
+        palette.progress,
+        s,
+    );
 }

@@ -21,6 +21,7 @@ pub struct Application {
     pub(super) gpu: Option<GpuPresenter>,
     pub(super) modifiers: ModifiersState,
     pub(super) failure: Option<CorvusError>,
+    pub(super) cursor: Option<winit::window::CursorIcon>,
 }
 
 impl Application {
@@ -34,6 +35,7 @@ impl Application {
             gpu: None,
             modifiers: ModifiersState::empty(),
             failure: None,
+            cursor: None,
         }
     }
 

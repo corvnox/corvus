@@ -17,7 +17,7 @@ pub(super) fn key(app: &mut CorvusApp, logical: &Key, text: Option<&str>, escape
             let action = app
                 .palette
                 .as_ref()
-                .and_then(|state| state.selected_action());
+                .and_then(|state| state.selected_action(app.language));
             app.palette = None;
             if let Some(action) = action {
                 app.run_command(action);
@@ -25,13 +25,13 @@ pub(super) fn key(app: &mut CorvusApp, logical: &Key, text: Option<&str>, escape
         }
         Key::Named(NamedKey::ArrowDown) => {
             if let Some(state) = app.palette.as_mut() {
-                state.move_selection(1);
+                state.move_selection(1, app.language);
             }
             app.dirty = true;
         }
         Key::Named(NamedKey::ArrowUp) => {
             if let Some(state) = app.palette.as_mut() {
-                state.move_selection(-1);
+                state.move_selection(-1, app.language);
             }
             app.dirty = true;
         }

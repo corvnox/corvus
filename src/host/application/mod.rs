@@ -2,6 +2,7 @@
 
 //! winit application handler for Corvus.
 
+mod cursor;
 mod events;
 mod frame;
 mod resume;

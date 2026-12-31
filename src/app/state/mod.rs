@@ -8,5 +8,5 @@ mod model;
 mod spawn;
 mod startup;
 
-pub use model::{CorvusApp, DragState};
+pub use model::{CorvusApp, DragState, FocusSnapshot};
 pub use startup::open_folder;

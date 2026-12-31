@@ -4,6 +4,7 @@
 
 use crate::app::modal::ConfirmAction;
 use crate::app::state::CorvusApp;
+use crate::i18n::keys;
 
 impl CorvusApp {
     /// Executes a confirmed generic action.
@@ -31,10 +32,16 @@ impl CorvusApp {
             ConfirmAction::DeleteSsh(name) => match self.ssh_store.delete(&name) {
                 Ok(()) => {
                     self.refresh_ssh();
-                    self.notice = Some(format!("perfil SSH eliminado: {name}"));
+                    self.notice =
+                        Some(self.trf(keys::notice::NOTICE_PROFILE_DELETED, &[("name", &name)]));
                     self.persist();
                 }
-                Err(error) => self.notice = Some(format!("no se pudo eliminar: {error}")),
+                Err(error) => {
+                    self.notice = Some(self.trf(
+                        keys::notice::NOTICE_PROFILE_DUPLICATE_FAILED,
+                        &[("error", &error.to_string())],
+                    ))
+                }
             },
             ConfirmAction::DeleteFavorite(index) => {
                 if self.sidebar.remove_favorite(index) {
@@ -49,16 +56,29 @@ impl CorvusApp {
             ConfirmAction::ClosePane => self.close_active_pane(),
             ConfirmAction::CloseWorkspace(workspace) => self.close_workspace(workspace),
             ConfirmAction::CloseTab(tab) => self.close_tab(tab),
+            ConfirmAction::PasteClipboard { pane, text } => {
+                let sent = self
+                    .runtimes
+                    .get_mut(&pane)
+                    .is_some_and(|runtime| runtime.send_paste(&text).is_ok());
+                let key = if sent {
+                    crate::i18n::keys::notice::NOTICE_PASTED
+                } else {
+                    crate::i18n::keys::notice::NOTICE_TERMINAL_UNAVAILABLE
+                };
+                self.notice = Some(self.tr(key).to_owned());
+            }
             ConfirmAction::PastePath { pane, text } => {
                 let sent = self
                     .runtimes
                     .get_mut(&pane)
                     .is_some_and(|runtime| runtime.send_paste(&text).is_ok());
-                self.notice = Some(String::from(if sent {
-                    "ruta pegada"
+                let key = if sent {
+                    keys::notice::NOTICE_PATH_PASTED
                 } else {
-                    "terminal no disponible"
-                }));
+                    keys::notice::NOTICE_TERMINAL_UNAVAILABLE
+                };
+                self.notice = Some(self.tr(key).to_owned());
             }
         }
         self.dirty = true;

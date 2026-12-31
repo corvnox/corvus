@@ -51,7 +51,7 @@ pub(crate) fn paint(
             continue;
         };
         if !info.status.is_live() || !info.has_surface {
-            paint_placeholder(canvas, inner, info, active, palette, fonts);
+            paint_placeholder(canvas, inner, info, active, model, palette, fonts);
         }
     }
 }

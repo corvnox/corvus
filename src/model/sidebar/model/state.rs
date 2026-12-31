@@ -6,7 +6,6 @@ use std::collections::BTreeSet;
 use std::path::PathBuf;
 
 use crate::model::ids::WorkspaceId;
-use crate::model::sidebar::filter::sanitize_query;
 use crate::model::sidebar::item::SidebarItem;
 use crate::model::sidebar::section::SidebarSection;
 
@@ -42,6 +41,8 @@ pub struct SidebarModel {
     pub keyboard_focused: bool,
     /// Current filter query.
     pub query: String,
+    /// Vertical scroll offset in physical pixels (transient).
+    pub scroll: i32,
     /// Whether sidebar is visible.
     pub visible: bool,
     /// Whether the SSH section/button should be shown.
@@ -61,6 +62,7 @@ impl Default for SidebarModel {
             focus: None,
             keyboard_focused: false,
             query: String::new(),
+            scroll: 0,
             visible: true,
             ssh_available: false,
             ssh_helper: None,
@@ -79,22 +81,5 @@ impl SidebarModel {
     #[must_use]
     pub const fn is_expanded(&self, section: SidebarSection) -> bool {
         !self.collapsed[section.index()]
-    }
-
-    /// Replaces the filter query with sanitized bounded text.
-    pub fn set_query(&mut self, query: &str) {
-        self.query = sanitize_query(query);
-    }
-
-    /// Appends a character to the filter query while bounded.
-    pub fn push_query_char(&mut self, ch: char) {
-        if !ch.is_control() && self.query.chars().count() < 48 {
-            self.query.push(ch);
-        }
-    }
-
-    /// Removes the last filter character.
-    pub fn pop_query_char(&mut self) {
-        self.query.pop();
     }
 }

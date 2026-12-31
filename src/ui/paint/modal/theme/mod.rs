@@ -3,8 +3,13 @@
 //! Corvus theme panel modal painting.
 
 mod actions;
+mod footer;
 mod frame;
+mod numeric;
 mod presets;
+mod preview;
+mod preview_mock;
+mod token_row;
 mod tokens;
 
 pub(crate) use frame::paint;

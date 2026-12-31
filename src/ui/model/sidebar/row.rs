@@ -8,7 +8,7 @@ use super::terminal_row::SidebarTerminalRow;
 use super::workspace_row::SidebarWorkspaceRow;
 
 /// Kind-specific data for one flattened sidebar row.
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq)]
 pub enum SidebarRowKind {
     /// Workspace parent row.
     Workspace(SidebarWorkspaceRow),
@@ -22,7 +22,7 @@ pub enum SidebarRowKind {
 }
 
 /// One renderable row in the sidebar workspace tree.
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq)]
 pub struct SidebarRow {
     /// Indentation depth (0 workspace, 1 child).
     pub depth: u8,

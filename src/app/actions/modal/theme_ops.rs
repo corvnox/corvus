@@ -4,6 +4,7 @@
 
 use crate::app::modal::ModalState;
 use crate::app::state::CorvusApp;
+use crate::i18n::keys;
 
 /// Validates, writes config and applies the working theme.
 pub(super) fn theme_save(app: &mut CorvusApp) {
@@ -23,7 +24,7 @@ pub(super) fn theme_save(app: &mut CorvusApp) {
             app.config = config;
             app.apply_theme();
             app.modal = None;
-            app.notice = Some(String::from("tema guardado"));
+            app.notice = Some(app.tr(keys::layout::THEME_SAVED).to_owned());
         }
         Err(error) => {
             if let Some(ModalState::Theme(state)) = app.modal.as_mut() {
