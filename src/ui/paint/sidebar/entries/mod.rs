@@ -4,11 +4,18 @@
 
 mod common;
 mod count;
+mod empty_row;
 mod folders;
+mod markers;
 mod paint;
 mod profiles;
-mod sessions;
+mod row_base;
 mod ssh;
+mod status;
+mod terminal_row;
+mod terminal_text;
+mod workspace_row;
+mod workspaces;
 
 pub(crate) use count::section_count;
 pub(crate) use paint::paint_entries;

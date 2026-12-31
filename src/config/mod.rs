@@ -7,6 +7,7 @@ mod load;
 mod paths;
 mod save;
 mod schema;
+pub(crate) mod shortcuts;
 mod validate;
 
 pub use error::ConfigError;
@@ -15,7 +16,8 @@ pub use paths::{config_path, parent_dir, state_path};
 pub use save::save_atomic;
 pub use schema::{
     CONFIG_SCHEMA, CorvusConfig, CursorConfig, CursorShape, CursorStyle, FontConfig, LayoutConfig,
-    MotionConfig, ProfileConfig, RestoreConfig, SshConfig, ThemeConfig, UiConfig,
+    MotionConfig, ProfileConfig, RestoreConfig, ShortcutsConfig, SshConfig, TOKEN_NAMES,
+    ThemeConfig, UiConfig, set_token, token_value,
 };
 
 #[cfg(test)]

@@ -15,7 +15,7 @@ impl Application {
                 event_loop.exit();
             }
             WindowEvent::Resized(size) => {
-                self.app.size = (size.width.max(1), size.height.max(1));
+                self.app.note_window_size(size.width, size.height);
                 if let Some(gpu) = self.gpu.as_mut() {
                     gpu.resize(size.width.max(1), size.height.max(1));
                 }
@@ -59,11 +59,16 @@ impl Application {
                 };
                 self.app.on_wheel(lines);
             }
-            WindowEvent::Focused(focused) => self.forward_focus(focused),
-            WindowEvent::DroppedFile(path) => match crate::app::open_folder(&path) {
-                Ok(path) => self.app.open_folder_tab(path),
-                Err(message) => self.app.notice = Some(message),
-            },
+            WindowEvent::Focused(focused) => {
+                if !focused {
+                    self.app.chrome_drag = None;
+                    self.app.pending_click = None;
+                }
+                self.forward_focus(focused);
+            }
+            WindowEvent::DroppedFile(path) => {
+                self.app.drop_external_path(path, self.app.pointer);
+            }
             WindowEvent::RedrawRequested => {
                 if let Err(error) = self.render() {
                     self.fail(event_loop, error);

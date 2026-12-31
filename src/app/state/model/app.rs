@@ -2,33 +2,29 @@
 
 //! Corvus application state fields owned by the winit host.
 
-use std::collections::{BTreeMap, HashSet};
-use std::path::PathBuf;
-use std::time::Instant;
-
-use window::ui::Canvas;
-use winit::keyboard::ModifiersState;
-
+use super::super::super::{modal::ModalState, palette::PaletteState, smoke::SmokeReport};
+use super::DragState;
+use crate::app::drag::{ChromeDragState, PendingClick};
+use crate::app::inline::InlineRename;
 use crate::config::CorvusConfig;
 use crate::model::context::ContextMenuState;
 use crate::model::ids::PaneId;
 use crate::model::profile::ShellProfile;
-use crate::model::sidebar::SidebarModel;
+use crate::model::sidebar::{SidebarItem, SidebarModel};
 use crate::model::workspace::Workspace;
 use crate::ssh::{SshCollection, SshStore};
 use crate::terminal::{PaneRuntime, TerminalMetrics};
 use crate::theme::ResolvedTheme;
-use crate::ui::fonts::UiFonts;
-use crate::ui::hit::HitMap;
-
-use super::super::super::modal::ModalState;
-use super::super::super::palette::PaletteState;
-use super::super::super::smoke::SmokeReport;
-use super::DragState;
+use crate::ui::{fonts::UiFonts, hit::HitMap, model::ChromeHover};
+use std::collections::{BTreeMap, HashSet};
+use std::path::PathBuf;
+use std::time::Instant;
+use window::ui::Canvas;
+use winit::keyboard::ModifiersState;
 
 /// Complete Corvus application state owned by the winit host.
+#[allow(missing_docs)]
 pub struct CorvusApp {
-    /// Validated Corvus configuration.
     pub config: CorvusConfig,
     /// Resolved config file path.
     pub config_path: PathBuf,
@@ -52,6 +48,15 @@ pub struct CorvusApp {
     pub ssh: SshCollection,
     /// Sidebar model state.
     pub sidebar: SidebarModel,
+    /// Currently hovered sidebar item.
+    pub hover_sidebar: Option<SidebarItem>,
+    /// Last sidebar click for double-click rename detection.
+    pub last_sidebar_click: Option<(Instant, SidebarItem)>,
+    /// Persistent pointer hover for chrome controls.
+    pub hover: ChromeHover,
+    pub chrome_drag: Option<ChromeDragState>,
+    pub pending_click: Option<PendingClick>,
+    pub inline_rename: Option<InlineRename>,
     /// Live pane runtimes keyed by pane id.
     pub runtimes: BTreeMap<PaneId, PaneRuntime>,
     /// Open modal dialog state.

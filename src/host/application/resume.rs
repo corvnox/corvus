@@ -18,7 +18,10 @@ impl Application {
     pub(super) fn start(&mut self, event_loop: &ActiveEventLoop) -> Result<(), CorvusError> {
         let attributes = Window::default_attributes()
             .with_title("Corvus")
-            .with_inner_size(LogicalSize::new(1280.0, 800.0))
+            .with_inner_size(LogicalSize::new(
+                self.app.size.0 as f64,
+                self.app.size.1 as f64,
+            ))
             .with_min_inner_size(LogicalSize::new(640.0, 420.0));
         let window = event_loop
             .create_window(attributes)

@@ -67,6 +67,14 @@ impl CorvusApp {
             }
             ContextAction::FocusSession { tab, pane } => self.focus_pane(tab, pane),
             ContextAction::ClosePane { tab: _, pane } => self.close_pane(pane),
+            ContextAction::NewTerminalInWorkspace(workspace) => {
+                self.dispatch_workspace_workspace_new(workspace);
+            }
+            ContextAction::SplitWorkspace { workspace, axis } => {
+                self.split_in_workspace(workspace, axis);
+            }
+            ContextAction::RenameWorkspace(workspace) => self.context_rename_workspace(workspace),
+            ContextAction::CloseWorkspace(workspace) => self.close_workspace(workspace),
             ContextAction::RenameTab(tab) => {
                 let title = self
                     .workspace

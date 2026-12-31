@@ -1,0 +1,9 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+//! Shortcut chord parsing, validation and key-event matching.
+
+mod keys;
+mod parse;
+mod validate;
+
+pub(crate) use validate::{matches, validate_shortcuts};

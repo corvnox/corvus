@@ -14,7 +14,7 @@ pub mod tab;
 pub mod widget;
 pub mod workspace;
 
-pub use ids::{PaneId, SplitId, TabId};
+pub use ids::{PaneId, SplitId, TabId, WorkspaceId};
 pub use pane::{PaneSpec, PaneStatus, SessionKind};
 pub use profile::ShellProfile;
 pub use split::{Axis, PaneTree, SplitError};

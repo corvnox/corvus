@@ -34,7 +34,7 @@ pub(crate) fn paint(
     controls::panel(
         canvas,
         rect,
-        palette.chrome_bg,
+        palette.modal_bg,
         palette.border,
         (12.0 * s).max(4.0),
     );

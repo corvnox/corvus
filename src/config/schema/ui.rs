@@ -10,8 +10,10 @@ use serde::{Deserialize, Serialize};
 pub struct UiConfig {
     /// Sidebar width in logical pixels.
     pub sidebar_width: u32,
-    /// Top tab bar height in logical pixels.
+    /// Top workspace tab bar height in logical pixels.
     pub tab_bar_height: u32,
+    /// Secondary terminal tab strip height in logical pixels.
+    pub terminal_tab_height: u32,
     /// Pane border/margin width in logical pixels.
     pub border_width: u32,
     /// Split divider width in logical pixels.
@@ -25,7 +27,8 @@ impl Default for UiConfig {
         Self {
             sidebar_width: 240,
             tab_bar_height: 38,
-            border_width: 2,
+            terminal_tab_height: 32,
+            border_width: 1,
             divider_width: 4,
             show_sidebar: true,
         }

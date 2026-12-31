@@ -12,7 +12,7 @@ use super::super::state::CorvusApp;
 impl CorvusApp {
     /// Splits the focused pane of the active tab and spawns the new runtime.
     pub fn split_active(&mut self, axis: Axis, spec: PaneSpec) -> Option<PaneId> {
-        let tab_id = self.workspace.active_tab?;
+        let tab_id = self.workspace.active_tab_id()?;
         let target = self.workspace.tab(tab_id)?.active_pane;
         let max_panes = self.config.layout.max_panes;
         match self

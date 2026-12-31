@@ -3,11 +3,14 @@
 //! Keyboard, IME and shortcut routing for the Corvus app.
 
 mod ime;
+mod inline;
 mod key;
+mod local;
 mod modal;
 mod palette;
 mod search;
 mod shortcuts;
+mod sidebar;
 
 pub use ime::on_ime;
 pub use key::on_key;

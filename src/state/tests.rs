@@ -22,7 +22,7 @@ fn workspace_roundtrips_through_snapshot_and_decode() {
     sidebar.visible = false;
     let snapshot = snapshot(&workspace, &sidebar);
     let restored = decode(snapshot).expect("decode");
-    assert_eq!(restored.workspace.tabs.len(), 1);
+    assert_eq!(restored.workspace.tabs().len(), 1);
     assert_eq!(restored.workspace.pane_count(), 2);
     assert_eq!(
         restored.workspace.spec(second).map(|s| s.kind),

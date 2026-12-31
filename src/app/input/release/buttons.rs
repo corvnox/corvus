@@ -18,10 +18,15 @@ pub fn on_mouse_release(
 ) {
     app.modifiers = mods;
     app.pointer = (x, y);
-    if button == MouseButton::Left && app.drag.take().is_some() {
-        app.dirty = true;
-        app.persist();
-        return;
+    if button == MouseButton::Left {
+        if app.drag.take().is_some() {
+            app.dirty = true;
+            app.persist();
+            return;
+        }
+        if super::click::finish(app) {
+            return;
+        }
     }
     let xi = x as i32;
     let yi = y as i32;

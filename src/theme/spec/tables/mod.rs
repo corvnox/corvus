@@ -1,0 +1,13 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+//! Built-in preset token tables.
+
+mod berlin;
+mod dracula;
+mod london;
+mod solarized;
+
+pub(crate) use berlin::BERLIN;
+pub(crate) use dracula::DRACULA;
+pub(crate) use london::LONDON;
+pub(crate) use solarized::SOLARIZED;

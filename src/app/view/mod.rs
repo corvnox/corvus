@@ -4,5 +4,9 @@
 
 mod chrome;
 mod modal;
+mod overlay;
+mod overlay_rect;
+mod overlay_zone;
+mod palette;
 mod panes;
 mod sidebar;

@@ -3,6 +3,7 @@
 //! Pane border, divider and placeholder painting.
 
 mod borders;
+mod divider;
 mod frame;
 mod placeholder;
 

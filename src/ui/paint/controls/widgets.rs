@@ -54,7 +54,7 @@ pub(crate) fn field(
 ) {
     let fill = palette.control_bg();
     let border = if focused {
-        palette.focus
+        palette.focus_ring
     } else {
         palette.border
     };

@@ -1,6 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-//! Workspace mutations: open/close tabs, split/close panes and focus moves.
+//! Workspace mutations: workspace tabs, terminal tabs, splits and focus.
 
+mod cycle;
+mod organize;
 mod panes;
+mod spaces;
+mod split_lead;
 mod tabs;
+mod transfer;

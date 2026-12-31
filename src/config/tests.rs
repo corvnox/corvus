@@ -24,6 +24,13 @@ fn invalid_values_and_unknown_fields_are_rejected() {
     assert!(parse("unknown_key = 1\n").is_err());
     assert!(parse("[ssh]\nhelper = \"a b\"\n").is_err());
     assert!(parse("schema = 99\n").is_err());
+    assert!(parse("[theme]\ndivider_visual_width = 0\n").is_err());
+    assert!(parse("[theme]\ndivider_radius = 9\n").is_err());
+    assert!(parse("[theme]\nbackground_mode = \"neon\"\n").is_err());
+    assert!(parse("[theme]\nsidebar_row_hover = \"nope\"\n").is_err());
+    assert!(parse("[shortcuts]\nnew_tab = \"Ctrl+Nope\"\n").is_err());
+    assert!(parse("[shortcuts]\nnew_tab = \"Ctrl+Shift+N\"\n").is_err());
+    assert!(parse("[shortcuts]\nnew_tab = \"Ctrl+Alt+K\"\n").is_ok());
     assert!(parse("[[profiles]]\nname = \"x\"\nprogram = \"-bad\"\n").is_err());
 }
 

@@ -4,12 +4,12 @@
 
 mod features;
 mod root;
-mod theme;
+pub mod theme;
 mod ui;
 
 pub use features::{
-    CursorConfig, CursorShape, CursorStyle, MotionConfig, ProfileConfig, SshConfig,
+    CursorConfig, CursorShape, CursorStyle, MotionConfig, ProfileConfig, ShortcutsConfig, SshConfig,
 };
 pub use root::{CONFIG_SCHEMA, CorvusConfig};
-pub use theme::ThemeConfig;
+pub use theme::{TOKEN_NAMES, ThemeConfig, set_token, token_value};
 pub use ui::{FontConfig, LayoutConfig, RestoreConfig, UiConfig};

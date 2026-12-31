@@ -41,8 +41,9 @@ impl Application {
             .as_mut()
             .ok_or_else(|| CorvusError::Render("missing GPU presenter".into()))?;
         gpu.set_background_color(app.theme.background);
-        gpu.set_background_opacity(app.theme.opacity);
-        gpu.set_opacity(app.theme.opacity);
+        let opacity = crate::platform::effective_opacity(app.theme);
+        gpu.set_background_opacity(opacity);
+        gpu.set_opacity(opacity);
         let views = app.build_views(size.width, size.height);
         gpu.present_views(&views)
             .map_err(|error| CorvusError::Render(error.to_string()))?;
@@ -51,14 +52,19 @@ impl Application {
         if app.smoke && app.frames >= 2 && !app.smoke_reported {
             if let Some(report) = app.last_smoke {
                 println!(
-                    "CORVUS_SMOKE_OK frames={} tabs={} panes={} surfaces={} sidebar_px={} tab_px={} divider_px={}",
+                    "CORVUS_SMOKE_OK frames={} workspaces={} tabs={} panes={} surfaces={} sidebar_px={} tab_px={} term_tab_px={} divider_px={} sidebar_ws={} sidebar_terms={} drop_px={}",
                     app.frames,
+                    report.workspaces,
                     report.tabs,
                     report.panes,
                     report.surfaces,
                     report.sidebar_pixels,
                     report.tab_pixels,
-                    report.divider_pixels
+                    report.terminal_tab_pixels,
+                    report.divider_pixels,
+                    report.sidebar_workspaces,
+                    report.sidebar_terminals,
+                    report.drop_pixels
                 );
             }
             app.smoke_reported = true;

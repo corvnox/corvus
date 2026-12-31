@@ -4,6 +4,9 @@
 
 mod close;
 mod connect;
+mod destination;
 mod open;
 mod profile;
 mod ssh;
+
+pub(crate) use profile::spec_for_profile;

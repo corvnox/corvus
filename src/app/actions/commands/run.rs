@@ -15,6 +15,10 @@ impl CorvusApp {
     pub fn run_command(&mut self, action: CommandAction) {
         self.dismiss_overlays();
         match action {
+            CommandAction::NewWorkspace => self.new_workspace(),
+            CommandAction::CloseWorkspace => self.close_active_workspace(),
+            CommandAction::NextWorkspace => self.cycle_workspace(false),
+            CommandAction::PreviousWorkspace => self.cycle_workspace(true),
             CommandAction::NewTab => {
                 if let Some(cwd) = self.active_cwd() {
                     self.open_folder_tab(cwd);
@@ -36,6 +40,7 @@ impl CorvusApp {
             CommandAction::PreviousTab => self.cycle_tab(true),
             CommandAction::ToggleSidebar => self.toggle_sidebar(),
             CommandAction::ManageSsh => self.open_ssh(),
+            CommandAction::OpenPalette => self.open_palette(),
             CommandAction::OpenThemes => super::modals::open_theme_modal(self),
             CommandAction::ToggleZoom => self.toggle_zoom(),
             CommandAction::NextPane => self.cycle_pane(false),

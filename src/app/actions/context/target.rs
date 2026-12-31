@@ -13,6 +13,12 @@ pub(super) fn context_target_at(app: &CorvusApp, x: i32, y: i32) -> Option<Conte
             continue;
         }
         return match item {
+            SidebarItem::Workspace(workspace)
+            | SidebarItem::WorkspaceToggle(workspace)
+            | SidebarItem::WorkspaceNewTerminal(workspace) => Some(ContextTarget::Workspace {
+                workspace: *workspace,
+            }),
+            SidebarItem::Terminal { tab, .. } => Some(ContextTarget::Tab { tab: *tab }),
             SidebarItem::Favorite(index) => {
                 let path = app.sidebar.favorites.get(*index)?.clone();
                 Some(ContextTarget::Folder {
@@ -43,6 +49,13 @@ pub(super) fn context_target_at(app: &CorvusApp, x: i32, y: i32) -> Option<Conte
                 Some(ContextTarget::Session { tab, pane: *pane })
             }
         };
+    }
+    for hit in &app.hit.workspaces {
+        if hit.rect.contains(x, y) {
+            return Some(ContextTarget::Workspace {
+                workspace: hit.workspace,
+            });
+        }
     }
     for tab_hit in &app.hit.tabs {
         if tab_hit.rect.contains(x, y) {

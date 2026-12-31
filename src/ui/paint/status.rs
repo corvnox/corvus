@@ -23,24 +23,32 @@ pub(crate) fn paint(
     if bar.is_empty() {
         return;
     }
-    canvas.fill_rect(
-        bar.x,
-        bar.y,
-        bar.width as i32,
-        bar.height as i32,
-        palette.chrome_bg,
-    );
+    super::surface::fill(canvas, bar, palette.chrome_bg, palette);
     canvas.fill_rect(bar.x, bar.y, bar.width as i32, 1, palette.border);
     let pad = (10.0 * model.scale).round().max(4.0) as i32;
     let y_center = bar.y + (bar.height / 2) as i32;
+    let workspace_title = model
+        .workspaces
+        .active
+        .and_then(|id| {
+            model
+                .workspaces
+                .items
+                .iter()
+                .find(|item| item.workspace == id)
+        })
+        .map(|item| item.title.as_str())
+        .unwrap_or("sin workspace");
     let active_title = model
         .tabs
         .active
         .and_then(|id| model.tabs.tabs.iter().find(|item| item.tab == id))
         .map(|item| item.title.as_str())
-        .unwrap_or("sin pestana");
+        .unwrap_or("sin terminal");
     let left = format!(
-        "Corvus  |  {} pestanas  {} paneles  |  {}",
+        "Corvus  |  {} workspaces  |  {}  ·  {} terminales  {} paneles  |  {}",
+        model.workspaces.items.len(),
+        workspace_title,
         model.tabs.tabs.len(),
         model.tabs.pane_count,
         active_title

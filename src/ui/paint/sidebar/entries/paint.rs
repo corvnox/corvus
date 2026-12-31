@@ -14,8 +14,8 @@ use crate::ui::palette::Palette;
 use super::common::hint_row;
 use super::folders::paint_folders;
 use super::profiles::paint_profiles;
-use super::sessions::paint_sessions;
 use super::ssh::paint_ssh;
+use super::workspaces::paint_workspaces;
 
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn paint_entries(
@@ -31,6 +31,10 @@ pub(crate) fn paint_entries(
     fonts: &mut UiFonts,
 ) {
     let (shown, skipped) = match section {
+        SidebarSection::Workspaces => (
+            paint_workspaces(canvas, hit, model, palette, rect, bottom, y, row_h, fonts),
+            false,
+        ),
         SidebarSection::Favorites => (
             paint_folders(
                 canvas, hit, model, palette, rect, bottom, y, row_h, fonts, true,
@@ -48,10 +52,6 @@ pub(crate) fn paint_entries(
         }
         SidebarSection::Profiles => (
             paint_profiles(canvas, hit, model, palette, rect, bottom, y, row_h, fonts),
-            false,
-        ),
-        SidebarSection::Sessions => (
-            paint_sessions(canvas, hit, model, palette, rect, bottom, y, row_h, fonts),
             false,
         ),
     };

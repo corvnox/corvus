@@ -1,0 +1,47 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+//! Berlin preset token values.
+
+use super::super::model::ThemeSpec;
+
+pub(crate) const BERLIN: ThemeSpec = ThemeSpec {
+    background: "#000000",
+    ui_background: "#0a0a0a",
+    pane_bg: "#000000",
+    modal_bg: "#0f0f0f",
+    popup_bg: "#141414",
+    foreground: "#cccccc",
+    ui_foreground: "#cccccc",
+    cursor: "#ffffff",
+    tab_active_fg: "#ffffff",
+    tab_inactive_fg: "#8a8a8a",
+    selection_fg: "#ffffff",
+    disabled_fg: "#6a6a6a",
+    sidebar_bg: "#0e0e0e",
+    sidebar_row_hover: "#1a1a1a",
+    sidebar_row_selected: "#202020",
+    workspace_bar_bg: "#0a0a0a",
+    terminal_strip_bg: "#0b0b0b",
+    tab_active_bg: "#1c1c1c",
+    accent: "#e6e6e6",
+    indicator: "#e6e6e6",
+    workspace_dot: "#e6e6e6",
+    attention: "#ffc857",
+    progress: "#78dc8c",
+    border: "#333333",
+    divider: "#262626",
+    divider_hover: "#5c5c5c",
+    divider_active: "#e6e6e6",
+    focus: "#ffffff",
+    focus_ring: "#ffffff",
+    selection_bg: "#333333",
+    hover_overlay: "#1a1a1a",
+    pressed_overlay: "#262626",
+    drop_target: "#14324a",
+    drop_target_border: "#5aa9e6",
+    danger: "#ff6b6b",
+    warning: "#ffc857",
+    success: "#78dc8c",
+    scrim: "#000000",
+    shadow: "#000000",
+};

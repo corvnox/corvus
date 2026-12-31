@@ -5,19 +5,15 @@
 use std::collections::{BTreeMap, HashSet};
 use std::time::Instant;
 
-use crate::config::{self};
-use crate::error::CorvusError;
+use super::super::{options::AppOptions, state::CorvusApp};
+use super::startup::open_folder;
 use crate::model::sidebar::SidebarModel;
 use crate::model::workspace::Workspace;
 use crate::ssh::SshStore;
 use crate::terminal::TerminalMetrics;
 use crate::theme::ResolvedTheme;
-use crate::ui::fonts::UiFonts;
-use crate::ui::hit::HitMap;
-
-use super::super::options::AppOptions;
-use super::super::state::CorvusApp;
-use super::startup::open_folder;
+use crate::ui::{fonts::UiFonts, hit::HitMap};
+use crate::{config, error::CorvusError};
 
 impl CorvusApp {
     /// Builds the app from options: loads config/state, restores or opens a tab.
@@ -34,22 +30,21 @@ impl CorvusApp {
         };
         let ssh_store =
             SshStore::from_env().map_err(|error| CorvusError::Ssh(error.to_string()))?;
-        let theme = ResolvedTheme::resolve(&config.theme);
         let profiles = config.shell_profiles();
         let ssh = ssh_store.collection(&config.ssh);
         let sidebar = SidebarModel {
             visible: config.ui.show_sidebar,
+            sidebar_width: config.ui.sidebar_width,
             ..SidebarModel::default()
         };
-        let scale = 1.0;
-        let metrics = TerminalMetrics::from_config(&config, scale);
-        let fonts = UiFonts::new(scale);
+        let metrics = TerminalMetrics::from_config(&config, 1.0);
+        let fonts = UiFonts::new(1.0);
         let mut app = Self {
+            theme: ResolvedTheme::resolve(&config.theme),
             config,
             config_path,
             state_path,
-            theme,
-            scale,
+            scale: 1.0,
             metrics,
             fonts,
             workspace: Workspace::new(),
@@ -57,6 +52,12 @@ impl CorvusApp {
             ssh_store,
             ssh,
             sidebar,
+            hover_sidebar: None,
+            last_sidebar_click: None,
+            hover: Default::default(),
+            chrome_drag: None,
+            pending_click: None,
+            inline_rename: None,
             runtimes: BTreeMap::new(),
             modal: None,
             context: None,

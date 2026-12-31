@@ -16,6 +16,7 @@ pub mod error;
 pub mod geometry;
 pub mod host;
 pub mod model;
+pub mod platform;
 pub mod ssh;
 pub mod state;
 pub mod terminal;

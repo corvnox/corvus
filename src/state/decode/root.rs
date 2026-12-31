@@ -1,58 +1,92 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-//! Root state validation and workspace assembly.
+//! Root state validation and workspace hierarchy assembly.
 
 use std::collections::{BTreeMap, BTreeSet};
-use std::path::PathBuf;
 
-use crate::model::ids::{PaneId, TabId};
-use crate::model::pane::PaneSpec;
-use crate::model::sidebar::SidebarModel;
-use crate::model::workspace::{MAX_PANES, MAX_TABS, Workspace};
+use crate::model::ids::WorkspaceId;
+use crate::model::workspace::{MAX_PANES, MAX_TABS, MAX_WORKSPACES, Workspace};
 
 use super::super::error::StateError;
-use super::super::model::{PersistedState, STATE_VERSION};
+use super::super::model::{PersistedState, PersistedWorkspace, STATE_VERSION};
 use super::model::RestoredState;
 
 /// Validates and converts persisted state into live models.
 pub fn decode(state: PersistedState) -> Result<RestoredState, StateError> {
-    if state.version != STATE_VERSION {
+    let legacy = state.version == 1;
+    if state.version != STATE_VERSION && !legacy {
         return Err(StateError::Invalid("unsupported state version".into()));
     }
-    if state.tabs.len() > MAX_TABS {
-        return Err(StateError::Invalid("too many tabs".into()));
-    }
-    let mut sidebar = SidebarModel {
-        visible: state.sidebar_visible,
-        ..SidebarModel::default()
-    };
-    for path in state.favorites.iter().take(64) {
-        sidebar.add_favorite(&PathBuf::from(path));
-    }
-    for path in state.recent.iter().take(64) {
-        sidebar.add_recent(&PathBuf::from(path));
-    }
-    let mut tabs = Vec::new();
-    let mut specs = BTreeMap::new();
-    let mut seen_panes = BTreeSet::new();
-    let mut seen_tabs = BTreeSet::new();
-    let mut total_panes = 0usize;
-    for persisted in state.tabs {
-        if persisted.id == 0 || !seen_tabs.insert(persisted.id) {
-            return Err(StateError::Invalid("duplicate or zero tab id".into()));
+    let workspaces = if legacy {
+        if !state.workspaces.is_empty() {
+            return Err(StateError::Invalid("legacy state has workspaces".into()));
         }
-        let (tab, tab_specs, count) = super::tab::decode_tab(persisted, &mut seen_panes)?;
+        let mut flat = vec![PersistedWorkspace {
+            id: 1,
+            title: "Workspace 1".into(),
+            accent: None,
+            active_tab: None,
+            tabs: state.tabs,
+        }];
+        if let Some(first) = flat.first_mut() {
+            first.active_tab = state
+                .active_workspace
+                .or_else(|| first.tabs.first().map(|tab| tab.id));
+        }
+        flat
+    } else {
+        if !state.tabs.is_empty() {
+            return Err(StateError::Invalid("legacy tabs in current state".into()));
+        }
+        state.workspaces
+    };
+    if workspaces.len() > MAX_WORKSPACES {
+        return Err(StateError::Invalid("too many workspaces".into()));
+    }
+    let mut spaces = Vec::new();
+    let mut specs = BTreeMap::new();
+    let mut seen_spaces = BTreeSet::new();
+    let mut seen_tabs = BTreeSet::new();
+    let mut seen_panes = BTreeSet::new();
+    let mut total_tabs = 0usize;
+    let mut total_panes = 0usize;
+    for persisted in workspaces {
+        let (space, count, tab_ids) = super::workspace::decode_space(
+            persisted,
+            &mut seen_spaces,
+            &mut seen_tabs,
+            &mut seen_panes,
+            &mut specs,
+        )?;
+        total_tabs = total_tabs.saturating_add(space.tabs.len());
+        if total_tabs > MAX_TABS {
+            return Err(StateError::Invalid("too many tabs".into()));
+        }
         total_panes = total_panes.saturating_add(count);
         if total_panes > MAX_PANES {
             return Err(StateError::Invalid("too many panes".into()));
         }
-        specs.extend(tab_specs);
-        tabs.push(tab);
+        let _ = tab_ids;
+        spaces.push(space);
     }
-    let active = state.active_tab.filter(|id| seen_tabs.contains(id));
-    let workspace = Workspace::from_parts(tabs, specs, active.map(TabId::new));
-    Ok(RestoredState { workspace, sidebar })
+    let active = state
+        .active_workspace
+        .filter(|id| seen_spaces.contains(id))
+        .or_else(|| spaces.first().map(|space| space.id.get()));
+    let workspace = Workspace::from_parts(spaces, specs, active.map(WorkspaceId::new));
+    let seen_spaces: std::collections::HashSet<u32> = seen_spaces.into_iter().collect();
+    let window_size = super::window::decode_window(state.window_width, state.window_height)?;
+    let sidebar = super::sidebar::decode_sidebar(
+        state.sidebar_visible,
+        state.sidebar_width,
+        &state.collapsed_workspaces,
+        &state.favorites,
+        &state.recent,
+        &seen_spaces,
+    )?;
+    Ok(RestoredState {
+        workspace,
+        sidebar,
+        window_size,
+    })
 }
-
-#[allow(dead_code)]
-fn _keep_types(_pane: PaneId, _spec: &PaneSpec) {}

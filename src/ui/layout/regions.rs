@@ -8,11 +8,13 @@ use crate::geometry::Rect;
 /// Top-level chrome regions in physical pixels.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Regions {
-    /// Top tab bar (full width).
+    /// Top workspace tab bar (full width).
     pub tab_bar: Rect,
+    /// Secondary terminal tab strip over the pane area.
+    pub terminal_tabs: Rect,
     /// Sidebar (empty width when hidden).
     pub sidebar: Rect,
-    /// Pane area right of the sidebar below the tab bar.
+    /// Pane area right of the sidebar below both tab strips.
     pub panes: Rect,
     /// Bottom status bar.
     pub status: Rect,
@@ -28,24 +30,28 @@ pub fn compute_regions(
     sidebar: bool,
 ) -> Regions {
     let s = |logical: u32| -> u32 { ((logical as f32) * scale).round().max(1.0) as u32 };
-    let tab_h = s(ui.tab_bar_height).min(height);
-    let status_h = s(22).min(height.saturating_sub(tab_h));
-    let body_h = height.saturating_sub(tab_h).saturating_sub(status_h);
+    let workspace_h = s(ui.tab_bar_height).min(height);
+    let terminal_h = s(ui.terminal_tab_height).min(height.saturating_sub(workspace_h));
+    let status_h = s(22).min(height.saturating_sub(workspace_h + terminal_h));
+    let sidebar_body_h = height.saturating_sub(workspace_h).saturating_sub(status_h);
+    let panes_h = sidebar_body_h.saturating_sub(terminal_h);
     let side_w = if sidebar {
         s(ui.sidebar_width).min(width.saturating_sub(1))
     } else {
         0
     };
+    let content_w = width.saturating_sub(side_w);
     Regions {
-        tab_bar: Rect::new(0, 0, width, tab_h),
-        sidebar: Rect::new(0, tab_h as i32, side_w, body_h),
+        tab_bar: Rect::new(0, 0, width, workspace_h),
+        terminal_tabs: Rect::new(side_w as i32, workspace_h as i32, content_w, terminal_h),
+        sidebar: Rect::new(0, workspace_h as i32, side_w, sidebar_body_h),
         panes: Rect::new(
             side_w as i32,
-            tab_h as i32,
-            width.saturating_sub(side_w),
-            body_h,
+            (workspace_h + terminal_h) as i32,
+            content_w,
+            panes_h,
         ),
-        status: Rect::new(0, (tab_h + body_h) as i32, width, status_h),
+        status: Rect::new(0, (height.saturating_sub(status_h)) as i32, width, status_h),
     }
 }
 

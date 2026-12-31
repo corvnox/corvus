@@ -37,3 +37,32 @@ fn sections_toggle_query_sanitizes_and_filter_matches() {
     model.pop_query_char();
     assert_eq!(model.query, "Pro");
 }
+
+#[test]
+fn workspace_collapse_width_and_focus_are_bounded() {
+    let mut model = SidebarModel::default();
+    let a = crate::model::ids::WorkspaceId::new(1);
+    let b = crate::model::ids::WorkspaceId::new(2);
+    assert!(model.is_workspace_expanded(a));
+    model.toggle_workspace(a);
+    assert!(!model.is_workspace_expanded(a));
+    assert_eq!(model.collapsed_workspaces.len(), 1);
+    model.toggle_workspace(a);
+    assert!(model.is_workspace_expanded(a));
+    model.toggle_all_workspaces(&[a, b]);
+    assert!(!model.is_workspace_expanded(a));
+    assert!(!model.is_workspace_expanded(b));
+    model.toggle_all_workspaces(&[a, b]);
+    assert!(model.is_workspace_expanded(a));
+    assert!(model.is_workspace_expanded(b));
+    model.set_sidebar_width(10);
+    assert_eq!(model.sidebar_width, MIN_SIDEBAR_WIDTH);
+    model.set_sidebar_width(9999);
+    assert_eq!(model.sidebar_width, MAX_SIDEBAR_WIDTH);
+    model.set_sidebar_width(DEFAULT_SIDEBAR_WIDTH);
+    model.focus_item(Some(SidebarItem::Workspace(a)));
+    model.toggle_workspace(a);
+    model.prune_workspaces(&[b]);
+    assert!(model.collapsed_workspaces.is_empty());
+    assert!(model.focus.is_none());
+}

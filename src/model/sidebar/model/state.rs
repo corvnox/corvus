@@ -2,15 +2,26 @@
 
 //! Sidebar state container, collapse toggles and filter query editing.
 
+use std::collections::BTreeSet;
 use std::path::PathBuf;
 
+use crate::model::ids::WorkspaceId;
 use crate::model::sidebar::filter::sanitize_query;
+use crate::model::sidebar::item::SidebarItem;
 use crate::model::sidebar::section::SidebarSection;
 
 /// Maximum stored favorites/recent paths.
 pub const MAX_FOLDER_ENTRIES: usize = 32;
 /// Maximum stored path bytes.
 pub const MAX_PATH_BYTES: usize = 4096;
+/// Default sidebar width in logical pixels.
+pub const DEFAULT_SIDEBAR_WIDTH: u32 = 240;
+/// Minimum sidebar width in logical pixels.
+pub const MIN_SIDEBAR_WIDTH: u32 = 160;
+/// Maximum sidebar width in logical pixels.
+pub const MAX_SIDEBAR_WIDTH: u32 = 480;
+/// Maximum persisted collapsed workspace ids.
+pub const MAX_COLLAPSED_WORKSPACES: usize = 16;
 
 /// Mutable sidebar state independent of rendering.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -21,6 +32,14 @@ pub struct SidebarModel {
     pub recent: Vec<PathBuf>,
     /// Collapsed flags indexed by [`SidebarSection::index`].
     pub collapsed: [bool; 5],
+    /// Collapsed workspace ids persisted in state.
+    pub collapsed_workspaces: BTreeSet<WorkspaceId>,
+    /// Current sidebar width in logical pixels.
+    pub sidebar_width: u32,
+    /// Keyboard focus item inside the sidebar tree.
+    pub focus: Option<SidebarItem>,
+    /// Whether the sidebar tree owns keyboard navigation.
+    pub keyboard_focused: bool,
     /// Current filter query.
     pub query: String,
     /// Whether sidebar is visible.
@@ -37,6 +56,10 @@ impl Default for SidebarModel {
             favorites: Vec::new(),
             recent: Vec::new(),
             collapsed: [false; 5],
+            collapsed_workspaces: BTreeSet::new(),
+            sidebar_width: DEFAULT_SIDEBAR_WIDTH,
+            focus: None,
+            keyboard_focused: false,
             query: String::new(),
             visible: true,
             ssh_available: false,

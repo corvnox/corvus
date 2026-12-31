@@ -1,46 +1,47 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-//! Shortcut chord mapping and active/pending pane lookups.
+//! Configurable shortcut chord mapping and active pane lookups.
 
-use winit::keyboard::{Key, ModifiersState, NamedKey};
+use winit::keyboard::{Key, ModifiersState};
 
 use crate::app::state::CorvusApp;
+use crate::config::shortcuts::matches;
 use crate::model::ids::PaneId;
 use crate::model::palette::CommandAction;
 use crate::model::pane::PaneStatus;
 
-/// Maps a key chord to a palette command.
+/// Maps a key chord to a palette command using configured shortcuts.
 #[must_use]
-pub fn shortcut_action(logical: &Key, mods: ModifiersState) -> Option<CommandAction> {
-    let ctrl = mods.control_key();
-    let shift = mods.shift_key();
-    let alt = mods.alt_key();
-    let sup = mods.super_key();
-    if ctrl && shift && !alt && !sup {
-        if let Key::Character(chars) = logical {
-            let ch = chars.chars().next()?.to_ascii_lowercase();
-            return match ch {
-                't' => Some(CommandAction::NewTab),
-                'w' => Some(CommandAction::CloseTab),
-                'd' => Some(CommandAction::SplitColumns),
-                'e' => Some(CommandAction::SplitRows),
-                'x' => Some(CommandAction::ClosePane),
-                'q' => Some(CommandAction::Quit),
-                'b' => Some(CommandAction::ToggleSidebar),
-                'r' => Some(CommandAction::OpenThemes),
-                ']' | '}' => Some(CommandAction::NextPane),
-                '[' | '{' => Some(CommandAction::PreviousPane),
-                _ => None,
-            };
-        }
-        if matches!(logical, Key::Named(NamedKey::Tab)) {
-            return Some(CommandAction::PreviousTab);
-        }
-    }
-    if ctrl && !shift && !alt && !sup && matches!(logical, Key::Named(NamedKey::Tab)) {
-        return Some(CommandAction::NextTab);
-    }
-    None
+pub fn shortcut_action(
+    app: &CorvusApp,
+    logical: &Key,
+    mods: ModifiersState,
+) -> Option<CommandAction> {
+    let cfg = &app.config.shortcuts;
+    let table = [
+        (&cfg.new_workspace, CommandAction::NewWorkspace),
+        (&cfg.close_workspace, CommandAction::CloseWorkspace),
+        (&cfg.next_workspace, CommandAction::NextWorkspace),
+        (&cfg.prev_workspace, CommandAction::PreviousWorkspace),
+        (&cfg.new_tab, CommandAction::NewTab),
+        (&cfg.close_tab, CommandAction::CloseTab),
+        (&cfg.next_tab, CommandAction::NextTab),
+        (&cfg.prev_tab, CommandAction::PreviousTab),
+        (&cfg.split_right, CommandAction::SplitColumns),
+        (&cfg.split_down, CommandAction::SplitRows),
+        (&cfg.close_pane, CommandAction::ClosePane),
+        (&cfg.next_pane, CommandAction::NextPane),
+        (&cfg.prev_pane, CommandAction::PreviousPane),
+        (&cfg.toggle_sidebar, CommandAction::ToggleSidebar),
+        (&cfg.themes, CommandAction::OpenThemes),
+        (&cfg.palette, CommandAction::OpenPalette),
+        (&cfg.zoom, CommandAction::ToggleZoom),
+        (&cfg.quit, CommandAction::Quit),
+    ];
+    table
+        .into_iter()
+        .find(|(chord, _)| matches(chord, logical, mods) == Some(true))
+        .map(|(_, action)| action)
 }
 
 pub(super) fn active_pane(app: &CorvusApp) -> Option<PaneId> {

@@ -50,3 +50,29 @@ fn hex_parser_is_strict_and_presets_cycle() {
     let c = ThemeConfig::default();
     assert_eq!(ResolvedTheme::resolve(&c).preset_label(), "berlin");
 }
+
+#[test]
+fn new_surface_and_state_tokens_override_and_clamp() {
+    let config = ThemeConfig {
+        preset: ThemePreset::Berlin,
+        sidebar_row_hover: Some("#123456".to_owned()),
+        divider_active: Some("#abcdef".to_owned()),
+        divider_visual_width: 3,
+        divider_radius: 2,
+        background_mode: crate::theme::BackgroundMode::Gradient,
+        ..ThemeConfig::default()
+    };
+    let theme = ResolvedTheme::resolve(&config);
+    assert_eq!(theme.sidebar_row_hover, Rgb8::new(0x12, 0x34, 0x56));
+    assert_eq!(theme.divider_active, Rgb8::new(0xab, 0xcd, 0xef));
+    assert_eq!(theme.divider_visual_width, 3);
+    assert_eq!(theme.divider_radius, 2);
+    assert_eq!(
+        theme.background_mode,
+        crate::theme::BackgroundMode::Gradient
+    );
+    let mut other = config.clone();
+    other.clear_overrides();
+    assert_eq!(other.sidebar_row_hover, None);
+    assert_eq!(other.divider_active, None);
+}

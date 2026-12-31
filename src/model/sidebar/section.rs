@@ -5,6 +5,8 @@
 /// Sections shown in the Corvus sidebar.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum SidebarSection {
+    /// Workspaces with nested terminal tabs.
+    Workspaces,
     /// Favorite local folders.
     Favorites,
     /// Saved SSH connections.
@@ -13,29 +15,27 @@ pub enum SidebarSection {
     Profiles,
     /// Recently opened folders.
     Recent,
-    /// Currently open sessions/panes.
-    Sessions,
 }
 
 impl SidebarSection {
     /// All sections in display order.
     pub const ALL: [Self; 5] = [
+        Self::Workspaces,
         Self::Favorites,
         Self::Ssh,
         Self::Profiles,
         Self::Recent,
-        Self::Sessions,
     ];
 
     /// Index into the collapsed-state array.
     #[must_use]
     pub const fn index(self) -> usize {
         match self {
-            Self::Favorites => 0,
-            Self::Ssh => 1,
-            Self::Profiles => 2,
-            Self::Recent => 3,
-            Self::Sessions => 4,
+            Self::Workspaces => 0,
+            Self::Favorites => 1,
+            Self::Ssh => 2,
+            Self::Profiles => 3,
+            Self::Recent => 4,
         }
     }
 
@@ -43,11 +43,11 @@ impl SidebarSection {
     #[must_use]
     pub const fn title(self) -> &'static str {
         match self {
+            Self::Workspaces => "WORKSPACES",
             Self::Favorites => "FAVORITES",
             Self::Ssh => "SSH",
             Self::Profiles => "PROFILES",
             Self::Recent => "RECENT",
-            Self::Sessions => "SESSIONS",
         }
     }
 }

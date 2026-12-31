@@ -20,6 +20,8 @@ pub fn on_mouse_press(
 ) {
     app.modifiers = mods;
     app.pointer = (x, y);
+    app.chrome_drag = None;
+    app.pending_click = None;
     let xi = x as i32;
     let yi = y as i32;
     if button == MouseButton::Right {
@@ -43,6 +45,7 @@ pub fn on_mouse_press(
         return;
     }
     if let Some(pane) = pane_at(app, xi, yi) {
+        app.sidebar.keyboard_focused = false;
         if let Some(tab) = app.workspace.tab_of_pane(pane) {
             app.focus_pane(tab, pane);
         }

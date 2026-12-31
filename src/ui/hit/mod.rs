@@ -6,4 +6,4 @@ mod map;
 mod types;
 
 pub use map::HitMap;
-pub use types::{DividerHit, ModalHit, TabHit};
+pub use types::{DividerHit, ModalHit, TabHit, WorkspaceHit};

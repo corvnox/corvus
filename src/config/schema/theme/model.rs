@@ -1,77 +1,59 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-//! ThemeConfig struct and defaults.
+//! ThemeConfig struct and serde schema.
 
 use serde::{Deserialize, Serialize};
 
-use crate::theme::ThemePreset;
+use crate::theme::{BackgroundMode, ThemePreset};
 
-/// Theme selection and optional color token overrides.
-///
-/// Unset tokens resolve from the selected preset so `preset = "dracula"`
-/// works without rewriting every token.
+/// Theme selection, optional color overrides and visual options.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(default, deny_unknown_fields)]
+#[allow(missing_docs)]
 pub struct ThemeConfig {
-    /// Built-in preset name.
     pub preset: ThemePreset,
-    /// Terminal/window background override (`#rrggbb`).
     pub background: Option<String>,
-    /// Terminal foreground override.
-    pub foreground: Option<String>,
-    /// Terminal cursor override.
-    pub cursor: Option<String>,
-    /// Chrome background override.
     pub ui_background: Option<String>,
-    /// Chrome foreground override.
+    pub pane_bg: Option<String>,
+    pub modal_bg: Option<String>,
+    pub popup_bg: Option<String>,
+    pub foreground: Option<String>,
     pub ui_foreground: Option<String>,
-    /// Sidebar background override.
-    pub sidebar_bg: Option<String>,
-    /// Pane border/margin override (dark grey Berlin default).
-    pub border: Option<String>,
-    /// Split divider override.
-    pub divider: Option<String>,
-    /// Focus/accent override.
-    pub focus: Option<String>,
-    /// General accent override.
-    pub accent: Option<String>,
-    /// Active tab background override.
-    pub tab_active_bg: Option<String>,
-    /// Active tab foreground override.
+    pub cursor: Option<String>,
     pub tab_active_fg: Option<String>,
-    /// Inactive tab foreground override.
     pub tab_inactive_fg: Option<String>,
-    /// Selection background override.
-    pub selection_bg: Option<String>,
-    /// Selection foreground override.
     pub selection_fg: Option<String>,
-    /// Global window opacity (`0.2..=1.0`).
+    pub disabled_fg: Option<String>,
+    pub sidebar_bg: Option<String>,
+    pub sidebar_row_hover: Option<String>,
+    pub sidebar_row_selected: Option<String>,
+    pub workspace_bar_bg: Option<String>,
+    pub terminal_strip_bg: Option<String>,
+    pub tab_active_bg: Option<String>,
+    pub accent: Option<String>,
+    pub indicator: Option<String>,
+    pub workspace_dot: Option<String>,
+    pub attention: Option<String>,
+    pub progress: Option<String>,
+    pub border: Option<String>,
+    pub divider: Option<String>,
+    pub divider_hover: Option<String>,
+    pub divider_active: Option<String>,
+    pub focus: Option<String>,
+    pub focus_ring: Option<String>,
+    pub selection_bg: Option<String>,
+    pub hover_overlay: Option<String>,
+    pub pressed_overlay: Option<String>,
+    pub drop_target: Option<String>,
+    pub drop_target_border: Option<String>,
+    pub danger: Option<String>,
+    pub warning: Option<String>,
+    pub success: Option<String>,
+    pub scrim: Option<String>,
+    pub shadow: Option<String>,
     pub opacity: f32,
-    /// Corner radius in logical pixels.
     pub radius: u32,
-}
-
-impl Default for ThemeConfig {
-    fn default() -> Self {
-        Self {
-            preset: ThemePreset::Berlin,
-            background: None,
-            foreground: None,
-            cursor: None,
-            ui_background: None,
-            ui_foreground: None,
-            sidebar_bg: None,
-            border: None,
-            divider: None,
-            focus: None,
-            accent: None,
-            tab_active_bg: None,
-            tab_active_fg: None,
-            tab_inactive_fg: None,
-            selection_bg: None,
-            selection_fg: None,
-            opacity: 1.0,
-            radius: 8,
-        }
-    }
+    pub divider_visual_width: u32,
+    pub divider_radius: u32,
+    pub background_mode: BackgroundMode,
 }

@@ -68,6 +68,9 @@ pub fn build_items(target: &ContextTarget) -> Vec<ContextMenuItem> {
             ));
         }
         ContextTarget::Session { tab, pane } => return super::tab::session_items(*tab, *pane),
+        ContextTarget::Workspace { workspace } => {
+            return super::workspace::workspace_items(*workspace);
+        }
         ContextTarget::Tab { tab } => return super::tab::tab_items(*tab),
     }
     items

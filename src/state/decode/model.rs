@@ -8,8 +8,10 @@ use crate::model::workspace::Workspace;
 /// Validated state restored into live models.
 #[derive(Clone, Debug, PartialEq)]
 pub struct RestoredState {
-    /// Restored workspace tabs and specs.
+    /// Restored workspaces, terminal tabs and specs.
     pub workspace: Workspace,
     /// Restored sidebar favorites/recent/visibility.
     pub sidebar: SidebarModel,
+    /// Restored logical window size.
+    pub window_size: Option<(u32, u32)>,
 }

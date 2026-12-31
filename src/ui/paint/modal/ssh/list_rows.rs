@@ -41,7 +41,7 @@ pub(super) fn paint_rows(
             controls::panel(
                 canvas,
                 row,
-                palette.row_hover(),
+                palette.sidebar_row_selected,
                 palette.accent,
                 (6.0 * scale).max(3.0),
             );

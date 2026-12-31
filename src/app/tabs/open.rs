@@ -36,17 +36,30 @@ impl CorvusApp {
 
     /// Ensures at least one tab exists and the active tab is valid.
     pub fn ensure_tab(&mut self) {
-        if self.workspace.tabs.is_empty() {
+        if self.workspace.spaces.is_empty() {
             self.open_default_tab();
+            return;
+        }
+        let space_id = self.workspace.ensure_space();
+        let has_tabs = self
+            .workspace
+            .space(space_id)
+            .is_some_and(|space| !space.tabs.is_empty());
+        if !has_tabs {
             return;
         }
         let valid = self
             .workspace
-            .active_tab
+            .active_tab_id()
             .and_then(|id| self.workspace.tab(id))
             .is_some();
-        if !valid {
-            let id = self.workspace.tabs[0].id;
+        if !valid
+            && let Some(id) = self
+                .workspace
+                .space(space_id)
+                .and_then(|space| space.tabs.first())
+                .map(|tab| tab.id)
+        {
             self.workspace.focus_tab(id);
         }
     }
