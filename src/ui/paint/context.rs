@@ -51,7 +51,7 @@ pub(crate) fn paint(
     controls::panel(
         canvas,
         rect,
-        palette.chrome_bg,
+        palette.popup_bg,
         palette.border,
         (8.0 * scale).max(4.0),
     );

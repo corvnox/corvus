@@ -7,18 +7,28 @@ use window::ui::Canvas;
 /// Evidence gathered from a painted smoke frame.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct SmokeReport {
-    /// Number of painted tabs.
+    /// Number of painted workspaces.
+    pub workspaces: usize,
+    /// Number of painted terminal tabs.
     pub tabs: usize,
     /// Number of painted panes.
     pub panes: usize,
     /// Non-transparent sidebar pixels.
     pub sidebar_pixels: usize,
-    /// Non-transparent tab bar pixels.
+    /// Non-transparent workspace bar pixels.
     pub tab_pixels: usize,
+    /// Non-transparent terminal tab strip pixels.
+    pub terminal_tab_pixels: usize,
     /// Non-transparent divider pixels.
     pub divider_pixels: usize,
     /// Panes with rendered terminal surfaces.
     pub surfaces: usize,
+    /// Painted sidebar workspace rows.
+    pub sidebar_workspaces: usize,
+    /// Painted sidebar terminal rows.
+    pub sidebar_terminals: usize,
+    /// Painted drag/drop target overlay pixels.
+    pub drop_pixels: usize,
 }
 
 /// Counts non-transparent pixels inside a rectangle.

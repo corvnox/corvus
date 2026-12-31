@@ -44,50 +44,30 @@ pub(crate) fn paint(
         area.height as i32,
         palette.border,
     );
+    let handle_w = (6.0 * s).round().max(4.0) as u32;
+    let rx = area.right() - handle_w as i32 / 2;
+    let resize = Rect::new(rx, area.y, handle_w, area.height);
+    hit.sidebar_resize = Some(resize);
     let pad = (10.0 * s).round().max(4.0) as i32;
     let search = paint_search(canvas, hit, model, palette, area, pad, s, fonts);
     let mut y = search.bottom() + pad;
     let bottom = area.bottom() - pad;
     let row_h = entry_row_height(s);
-    let header_h = (24.0 * s).round().max(16.0) as i32;
+    let header_h = (28.0 * s).round().max(22.0) as i32;
     for section in SidebarSection::ALL {
         if y + header_h > bottom {
             break;
         }
-        headers::paint_header(
-            canvas,
-            hit,
-            section,
-            model,
-            palette,
-            Rect::new(
-                area.x + pad,
-                y,
-                area.width.saturating_sub(pad as u32 * 2),
-                header_h as u32,
-            ),
-            fonts,
-        );
+        let inner_w = area.width.saturating_sub(pad as u32 * 2);
+        let header_rect = Rect::new(area.x + pad, y, inner_w, header_h as u32);
+        headers::paint_header(canvas, hit, section, model, palette, header_rect, fonts);
         y += header_h;
         if !model.sidebar.model.is_expanded(section) {
             continue;
         }
+        let entry_rect = Rect::new(area.x + pad, y, inner_w, 0);
         crate::ui::paint::sidebar::entries::paint_entries(
-            canvas,
-            hit,
-            section,
-            model,
-            palette,
-            Rect::new(
-                area.x + pad,
-                y,
-                area.width.saturating_sub(pad as u32 * 2),
-                0,
-            ),
-            bottom,
-            &mut y,
-            row_h,
-            fonts,
+            canvas, hit, section, model, palette, entry_rect, bottom, &mut y, row_h, fonts,
         );
         y += (6.0 * s).round().max(2.0) as i32;
     }

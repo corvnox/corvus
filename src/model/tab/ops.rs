@@ -23,6 +23,22 @@ impl Tab {
         Ok(())
     }
 
+    /// Splits a target pane with an existing pane identifier.
+    pub fn split_with(
+        &mut self,
+        target: PaneId,
+        axis: Axis,
+        pane: PaneId,
+        max_panes: usize,
+        new_first: bool,
+    ) -> Result<(), SplitError> {
+        self.tree
+            .split_pane_with(target, axis, pane, max_panes, new_first)?;
+        self.active_pane = pane;
+        self.zoomed = false;
+        Ok(())
+    }
+
     /// Closes a pane, selecting a neighbour when the active one closes.
     pub fn close_pane(&mut self, pane: PaneId) -> Result<(), SplitError> {
         self.tree.remove_pane(pane)?;

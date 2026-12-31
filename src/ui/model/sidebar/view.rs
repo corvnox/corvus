@@ -1,11 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-//! Sidebar paint input types.
+//! Sidebar paint input aggregate.
 
-use crate::model::ids::{PaneId, TabId};
 use crate::model::profile::ShellProfile;
-use crate::model::sidebar::SidebarModel;
+use crate::model::sidebar::{SidebarItem, SidebarModel};
 use crate::ssh::SshCollection;
+
+use super::inline::InlineRenameView;
+use super::row::SidebarRow;
 
 /// Sidebar paint input.
 pub struct SidebarView {
@@ -15,25 +17,14 @@ pub struct SidebarView {
     pub ssh: SshCollection,
     /// Configured local profiles.
     pub profiles: Vec<ShellProfile>,
-    /// Open session rows.
-    pub sessions: Vec<SessionRow>,
+    /// Flattened workspace/terminal rows after filtering.
+    pub rows: Vec<SidebarRow>,
+    /// Current hovered sidebar item when any.
+    pub hover: Option<SidebarItem>,
+    /// Inline rename field when editing.
+    pub inline_rename: Option<InlineRenameView>,
     /// Whether the search field has keyboard focus.
     pub search_focused: bool,
     /// Whether SSH UI should be visible.
     pub ssh_visible: bool,
-}
-
-/// One open session row in the sidebar.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct SessionRow {
-    /// Owning tab.
-    pub tab: TabId,
-    /// Pane id.
-    pub pane: PaneId,
-    /// Sanitized label.
-    pub label: String,
-    /// Short cwd/status detail.
-    pub detail: String,
-    /// Whether this row is the focused pane.
-    pub active: bool,
 }

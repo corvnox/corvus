@@ -6,7 +6,7 @@ use window::ui::{Canvas, Color};
 
 use crate::geometry::Rect;
 
-pub(super) fn paint_close(canvas: &mut Canvas, rect: Rect, color: Color, scale: f32) {
+pub(crate) fn paint_close(canvas: &mut Canvas, rect: Rect, color: Color, scale: f32) {
     let cx = rect.x as f32 + rect.width as f32 / 2.0;
     let cy = rect.y as f32 + rect.height as f32 / 2.0;
     let half = (3.2 * scale).round().max(2.0);

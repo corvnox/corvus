@@ -25,12 +25,15 @@ pub(crate) fn paint_tab(
     scale: f32,
     close_size: u32,
     theme: &ResolvedTheme,
+    hovered: bool,
 ) -> TabHit {
     let radius = (theme.radius as f32 * scale).max(0.0);
     let bg = if item.active {
         palette.tab_active_bg
+    } else if hovered {
+        palette.hover_overlay
     } else {
-        palette.chrome_bg.mix(palette.tab_active_bg, 35)
+        palette.terminal_strip_bg.mix(palette.tab_active_bg, 25)
     };
     let inner = Rect::new(
         rect.x + 2,
@@ -44,14 +47,14 @@ pub(crate) fn paint_tab(
         .as_deref()
         .and_then(parse_hex)
         .map(|rgb| Color::rgb(rgb[0], rgb[1], rgb[2]))
-        .unwrap_or(Color::from_rgb(theme.focus));
+        .unwrap_or(palette.indicator);
     if item.active {
         canvas.fill_rect(inner.x, inner.bottom() - 2, inner.width as i32, 2, accent);
     }
     let pad = (8.0 * scale).round().max(4.0) as i32;
     let center = rect.y + (rect.height / 2) as i32;
     let icon_color = if item.kind == "ssh" {
-        palette.warning
+        palette.attention
     } else {
         accent
     };

@@ -5,9 +5,10 @@
 use serde::{Deserialize, Serialize};
 
 use super::tab::PersistedTab;
+use super::workspace::PersistedWorkspace;
 
 /// Current state format version.
-pub const STATE_VERSION: u32 = 1;
+pub const STATE_VERSION: u32 = 2;
 
 /// Persisted Corvus state document.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -15,15 +16,33 @@ pub const STATE_VERSION: u32 = 1;
 pub struct PersistedState {
     /// Format version.
     pub version: u32,
-    /// Active tab id.
+    /// Active workspace id.
+    pub active_workspace: Option<u32>,
+    /// Legacy version 1 active tab id, read for migration only.
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub active_tab: Option<u32>,
     /// Sidebar visibility.
     pub sidebar_visible: bool,
+    /// Persisted logical window width.
+    #[serde(default)]
+    pub window_width: Option<u32>,
+    /// Persisted logical window height.
+    #[serde(default)]
+    pub window_height: Option<u32>,
+    /// Persisted sidebar width in logical pixels.
+    #[serde(default)]
+    pub sidebar_width: Option<u32>,
+    /// Persisted collapsed workspace ids.
+    #[serde(default)]
+    pub collapsed_workspaces: Vec<u32>,
     /// Favorite folders (absolute paths, no secrets).
     pub favorites: Vec<String>,
     /// Recent folders (newest first).
     pub recent: Vec<String>,
-    /// Tabs with layouts and pane specs.
+    /// Workspaces with nested terminal tabs and layouts.
+    pub workspaces: Vec<PersistedWorkspace>,
+    /// Legacy version 1 flat tabs, read for migration only.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
     pub tabs: Vec<PersistedTab>,
 }
 
@@ -31,10 +50,16 @@ impl Default for PersistedState {
     fn default() -> Self {
         Self {
             version: STATE_VERSION,
+            active_workspace: None,
             active_tab: None,
             sidebar_visible: true,
+            window_width: None,
+            window_height: None,
+            sidebar_width: None,
+            collapsed_workspaces: Vec::new(),
             favorites: Vec::new(),
             recent: Vec::new(),
+            workspaces: Vec::new(),
             tabs: Vec::new(),
         }
     }

@@ -4,29 +4,47 @@
 
 use crate::model::split::ratio_for_pointer;
 
-use super::super::super::state::CorvusApp;
+use super::super::super::state::{CorvusApp, DragState};
 use super::super::press::pane_inner_rect;
 
 /// Handles pointer motion, updating divider drag ratios or terminal mouse motion.
 pub fn on_mouse_move(app: &mut CorvusApp, x: f64, y: f64) {
     app.pointer = (x, y);
     if let Some(drag) = app.drag {
-        let scale = app.scale as f32;
-        let min_px = (scale * app.config.layout.min_pane_px as f32).round() as u32;
-        let ratio = ratio_for_pointer(drag.area, drag.axis, app.divider_px(), (x, y), min_px);
-        if let Some(tab_id) = app.workspace.active_tab
-            && let Some(tab) = app.workspace.tab_mut(tab_id)
-        {
-            let _ = tab.tree.set_ratio(drag.split, ratio);
+        match drag {
+            DragState::Divider { split, area, axis } => {
+                let scale = app.scale as f32;
+                let min_px = (scale * app.config.layout.min_pane_px as f32).round() as u32;
+                let ratio = ratio_for_pointer(area, axis, app.divider_px(), (x, y), min_px);
+                if let Some(tab_id) = app.workspace.active_tab_id()
+                    && let Some(tab) = app.workspace.tab_mut(tab_id)
+                {
+                    let _ = tab.tree.set_ratio(split, ratio);
+                }
+            }
+            DragState::Sidebar {
+                start_x,
+                start_width,
+            } => {
+                let delta = (x - start_x) / app.scale;
+                let width = (start_width as f64 + delta).round().max(0.0) as u32;
+                app.sidebar.set_sidebar_width(width);
+            }
         }
         app.dirty = true;
         return;
     }
-    if app.modal.is_some() || app.palette.is_some() || app.context.is_some() {
+    if app.chrome_drag.is_some() {
+        crate::app::drag::update_drag(app, x, y);
         return;
     }
     let xi = x as i32;
     let yi = y as i32;
+    let overlay = app.modal.is_some() || app.palette.is_some() || app.context.is_some();
+    super::hover::update(app, xi, yi, overlay);
+    if overlay {
+        return;
+    }
     let pane = app
         .hit
         .panes

@@ -5,6 +5,7 @@
 use std::path::{Path, PathBuf};
 
 use super::error::ConfigError;
+use crate::platform;
 
 /// Resolves the Corvus config file path.
 ///
@@ -19,7 +20,7 @@ pub fn config_path(explicit: Option<&Path>) -> Result<PathBuf, ConfigError> {
     {
         return checked_path(Path::new(&env));
     }
-    let base = xdg_base("XDG_CONFIG_HOME", ".config")?;
+    let base = platform::config_base().map_err(ConfigError::new)?;
     Ok(base.join("corvnox").join("corvus").join("config.toml"))
 }
 
@@ -36,25 +37,8 @@ pub fn state_path(explicit: Option<&Path>) -> Result<PathBuf, ConfigError> {
     {
         return checked_path(Path::new(&env));
     }
-    let base = xdg_base("XDG_STATE_HOME", ".local/state")?;
+    let base = platform::state_base().map_err(ConfigError::new)?;
     Ok(base.join("corvnox").join("corvus").join("state.toml"))
-}
-
-fn xdg_base(variable: &str, fallback: &str) -> Result<PathBuf, ConfigError> {
-    if let Some(value) = std::env::var_os(variable) {
-        let path = PathBuf::from(value);
-        if !path.as_os_str().is_empty() && path.is_absolute() {
-            return Ok(path);
-        }
-    }
-    let home = std::env::var_os("HOME")
-        .filter(|value| !value.is_empty())
-        .ok_or_else(|| ConfigError::new("no XDG base or HOME directory available"))?;
-    let home = PathBuf::from(home);
-    if !home.is_absolute() {
-        return Err(ConfigError::new("HOME must be an absolute path"));
-    }
-    Ok(home.join(fallback))
 }
 
 fn checked_path(path: &Path) -> Result<PathBuf, ConfigError> {

@@ -21,7 +21,7 @@ pub(super) fn apply_pump_outcome(app: &mut CorvusApp, pane: PaneId, outcome: Pum
     let Some(tab_id) = app.workspace.tab_of_pane(pane) else {
         return;
     };
-    let active = app.workspace.active_tab == Some(tab_id);
+    let active = app.workspace.active_tab_id() == Some(tab_id);
     if let Some(tab) = app.workspace.tab_mut(tab_id) {
         if let Some(title) = outcome.title {
             tab.set_terminal_title(&title);

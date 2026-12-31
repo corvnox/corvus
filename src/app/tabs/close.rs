@@ -51,7 +51,7 @@ impl CorvusApp {
 
     /// Closes the active tab.
     pub fn close_active_tab(&mut self) {
-        if let Some(tab) = self.workspace.active_tab {
+        if let Some(tab) = self.workspace.active_tab_id() {
             self.close_tab(tab);
         }
     }

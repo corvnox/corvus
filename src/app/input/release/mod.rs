@@ -3,6 +3,8 @@
 //! Mouse movement, divider dragging and release handling.
 
 mod buttons;
+mod click;
+mod hover;
 mod movement;
 
 pub use buttons::on_mouse_release;

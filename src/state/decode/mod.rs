@@ -5,7 +5,10 @@
 mod model;
 mod node;
 mod root;
+mod sidebar;
 mod tab;
+mod window;
+mod workspace;
 
 pub use model::RestoredState;
 pub use root::decode;

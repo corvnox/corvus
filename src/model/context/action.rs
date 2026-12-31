@@ -4,7 +4,7 @@
 
 use std::path::PathBuf;
 
-use crate::model::ids::{PaneId, TabId};
+use crate::model::ids::{PaneId, TabId, WorkspaceId};
 use crate::model::split::Axis;
 
 /// Action produced by selecting a context menu item.
@@ -56,7 +56,20 @@ pub enum ContextAction {
         /// Pane id.
         pane: PaneId,
     },
-    /// Rename a tab.
+    /// Open a new terminal tab in a specific workspace.
+    NewTerminalInWorkspace(WorkspaceId),
+    /// Split the active pane of a specific workspace.
+    SplitWorkspace {
+        /// Target workspace.
+        workspace: WorkspaceId,
+        /// Split orientation.
+        axis: Axis,
+    },
+    /// Rename a workspace.
+    RenameWorkspace(WorkspaceId),
+    /// Close a workspace.
+    CloseWorkspace(WorkspaceId),
+    /// Rename a terminal tab.
     RenameTab(TabId),
     /// Toggle pin state of a tab.
     TogglePin(TabId),

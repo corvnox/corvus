@@ -2,7 +2,7 @@
 
 //! Shared integration-test sandbox helpers.
 
-#![allow(dead_code)]
+#![allow(dead_code, unused_imports)]
 
 use std::fs;
 use std::os::unix::fs::PermissionsExt;
@@ -55,3 +55,6 @@ pub fn write_executable(path: &Path, content: &str) {
     permissions.set_mode(0o755);
     fs::set_permissions(path, permissions).expect("chmod script");
 }
+
+mod drag;
+pub use drag::{center, drag, paint_hit, smoke_app_painted};

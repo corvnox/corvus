@@ -32,6 +32,7 @@ macro_rules! id_type {
     };
 }
 
+id_type!(WorkspaceId, "workspace");
 id_type!(TabId, "tab");
 id_type!(PaneId, "pane");
 id_type!(SplitId, "split");

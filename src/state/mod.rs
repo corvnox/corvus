@@ -9,13 +9,15 @@ mod model;
 mod store;
 
 pub use decode::{RestoredState, decode};
-pub use encode::snapshot;
+pub use encode::{snapshot, snapshot_with_window};
 pub use error::StateError;
 pub use model::{
     PersistedAxis, PersistedKind, PersistedNode, PersistedPane, PersistedState, PersistedTab,
-    STATE_VERSION,
+    PersistedWorkspace, STATE_VERSION,
 };
 pub use store::{MAX_STATE_BYTES, load, save};
 
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod tests_multi;

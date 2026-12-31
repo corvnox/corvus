@@ -25,6 +25,12 @@ pub fn on_key(
     }
     app.modifiers = mods;
     let escape = matches!(logical, Key::Named(NamedKey::Escape));
+    if escape && app.chrome_drag.is_some() && app.modal.is_none() && app.palette.is_none() {
+        app.chrome_drag = None;
+        app.pending_click = None;
+        app.dirty = true;
+        return;
+    }
     if app.modal.is_some() {
         super::modal::key(app, logical, text, mods, escape);
         return;
@@ -33,46 +39,30 @@ pub fn on_key(
         super::palette::key(app, logical, text, escape);
         return;
     }
-    if escape && app.context.is_some() {
-        app.context = None;
-        app.dirty = true;
-        return;
-    }
     if app.context.is_some() {
         app.context = None;
         app.dirty = true;
+        if escape {
+            return;
+        }
     }
     if app.search_focused {
         super::search::key(app, logical, text, escape);
         return;
     }
-    if mods.control_key()
-        && mods.shift_key()
-        && !mods.alt_key()
-        && !mods.super_key()
-        && matches!(logical, Key::Character(chars) if chars.chars().next().is_some_and(|c| c.eq_ignore_ascii_case(&'p')))
-    {
-        app.open_palette();
+    if app.inline_rename.is_some() && super::inline::key(app, logical, text, escape) {
         return;
     }
-    if let Some(action) = shortcut_action(logical, mods) {
+    if app.sidebar.keyboard_focused && super::sidebar::key(app, logical, mods, escape) {
+        return;
+    }
+    if let Some(action) = shortcut_action(app, logical, mods) {
         app.run_command(action);
         return;
     }
-    if mods.is_empty() || (!mods.control_key() && !mods.alt_key() && !mods.super_key()) {
-        if matches!(logical, Key::Named(NamedKey::F2)) {
-            if let Some(tab) = app.workspace.active() {
-                let id = tab.id;
-                let title = tab.title.clone();
-                app.modal = Some(crate::app::modal::rename_prompt(id, &title));
-                app.dirty = true;
-            }
-            return;
-        }
-        if matches!(logical, Key::Named(NamedKey::F6)) {
-            app.toggle_zoom();
-            return;
-        }
+    let local = mods.is_empty() || (!mods.control_key() && !mods.alt_key() && !mods.super_key());
+    if local && super::local::key(app, logical) {
+        return;
     }
     if matches!(logical, Key::Named(NamedKey::Enter))
         && let Some(name) = pending_ssh_pane(app)

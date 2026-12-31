@@ -5,9 +5,11 @@
 mod cursor;
 mod motion;
 mod profile;
+mod shortcuts;
 mod ssh;
 
 pub use cursor::{CursorConfig, CursorShape, CursorStyle};
 pub use motion::MotionConfig;
 pub use profile::ProfileConfig;
+pub use shortcuts::ShortcutsConfig;
 pub use ssh::SshConfig;

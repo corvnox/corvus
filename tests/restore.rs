@@ -32,7 +32,7 @@ fn local_tab_layout_persists_and_restores_from_separate_state() {
             ..options(config.clone(), state_path.clone())
         })
         .expect("first app");
-        assert_eq!(app.workspace.tabs.len(), 1);
+        assert_eq!(app.workspace.tabs().len(), 1);
         assert_eq!(app.workspace.pane_count(), 1);
         app.persist();
     }
@@ -43,8 +43,8 @@ fn local_tab_layout_persists_and_restores_from_separate_state() {
     );
     assert_eq!(mode & 0o777, 0o600);
     let app = CorvusApp::new(&options(config, state_path)).expect("restored app");
-    assert_eq!(app.workspace.tabs.len(), 1);
-    let pane = app.workspace.tabs[0].active_pane;
+    assert_eq!(app.workspace.tabs().len(), 1);
+    let pane = app.workspace.tabs()[0].active_pane;
     let restored_cwd = app
         .workspace
         .spec(pane)
@@ -68,8 +68,8 @@ fn restored_ssh_tabs_stay_pending_without_auto_connect() {
     )
     .expect("save state");
     let app = CorvusApp::new(&options(config, state_path)).expect("restored app");
-    assert_eq!(app.workspace.tabs.len(), 1);
-    let pane = app.workspace.tabs[0].active_pane;
+    assert_eq!(app.workspace.tabs().len(), 1);
+    let pane = app.workspace.tabs()[0].active_pane;
     let runtime = app.runtimes.get(&pane).expect("runtime");
     assert_eq!(runtime.status, PaneStatus::Pending);
     assert!(!runtime.is_live());

@@ -2,8 +2,9 @@
 
 //! Individual tab slot painting: accent, icon, title, progress and close button.
 
-mod badges;
+pub(crate) mod badges;
 mod close;
 mod slot;
 
+pub(crate) use close::paint_close;
 pub(crate) use slot::paint_tab;

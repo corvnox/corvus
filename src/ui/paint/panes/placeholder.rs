@@ -24,7 +24,7 @@ pub(super) fn paint_placeholder(
     if inner.is_empty() {
         return;
     }
-    let fill = palette.background.mix(palette.chrome_bg, 55);
+    let fill = palette.pane_bg;
     canvas.fill_rect(
         inner.x,
         inner.y,

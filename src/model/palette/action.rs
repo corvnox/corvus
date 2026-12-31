@@ -5,7 +5,15 @@
 /// High-level Corvus commands available from shortcuts and the palette.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum CommandAction {
-    /// Open a new local tab in the last/current folder.
+    /// Open a new workspace with a terminal.
+    NewWorkspace,
+    /// Close the active workspace.
+    CloseWorkspace,
+    /// Focus next workspace.
+    NextWorkspace,
+    /// Focus previous workspace.
+    PreviousWorkspace,
+    /// Open a new local terminal tab in the active workspace.
     NewTab,
     /// Split the active pane into columns.
     SplitColumns,
@@ -23,6 +31,8 @@ pub enum CommandAction {
     ToggleSidebar,
     /// Open the SSH management panel.
     ManageSsh,
+    /// Open the command palette.
+    OpenPalette,
     /// Open the theme panel.
     OpenThemes,
     /// Toggle pane zoom.

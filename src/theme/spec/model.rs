@@ -7,37 +7,47 @@ use super::tables::{BERLIN, DRACULA, LONDON, SOLARIZED};
 
 /// Hex color tokens for one preset.
 #[derive(Clone, Debug, PartialEq, Eq)]
+#[allow(missing_docs)]
 pub struct ThemeSpec {
-    /// Terminal/window background.
     pub background: &'static str,
-    /// Terminal foreground.
-    pub foreground: &'static str,
-    /// Terminal cursor.
-    pub cursor: &'static str,
-    /// Chrome background (tab bar).
     pub ui_background: &'static str,
-    /// Chrome foreground.
+    pub pane_bg: &'static str,
+    pub modal_bg: &'static str,
+    pub popup_bg: &'static str,
+    pub foreground: &'static str,
     pub ui_foreground: &'static str,
-    /// Sidebar background.
-    pub sidebar_bg: &'static str,
-    /// Pane border / margin color (dark grey by default).
-    pub border: &'static str,
-    /// Split divider color.
-    pub divider: &'static str,
-    /// Focus ring / active tab accent.
-    pub focus: &'static str,
-    /// General UI accent.
-    pub accent: &'static str,
-    /// Active tab background.
-    pub tab_active_bg: &'static str,
-    /// Active tab foreground.
+    pub cursor: &'static str,
     pub tab_active_fg: &'static str,
-    /// Inactive tab text.
     pub tab_inactive_fg: &'static str,
-    /// Selection background.
-    pub selection_bg: &'static str,
-    /// Selection foreground.
     pub selection_fg: &'static str,
+    pub disabled_fg: &'static str,
+    pub sidebar_bg: &'static str,
+    pub sidebar_row_hover: &'static str,
+    pub sidebar_row_selected: &'static str,
+    pub workspace_bar_bg: &'static str,
+    pub terminal_strip_bg: &'static str,
+    pub tab_active_bg: &'static str,
+    pub accent: &'static str,
+    pub indicator: &'static str,
+    pub workspace_dot: &'static str,
+    pub attention: &'static str,
+    pub progress: &'static str,
+    pub border: &'static str,
+    pub divider: &'static str,
+    pub divider_hover: &'static str,
+    pub divider_active: &'static str,
+    pub focus: &'static str,
+    pub focus_ring: &'static str,
+    pub selection_bg: &'static str,
+    pub hover_overlay: &'static str,
+    pub pressed_overlay: &'static str,
+    pub drop_target: &'static str,
+    pub drop_target_border: &'static str,
+    pub danger: &'static str,
+    pub warning: &'static str,
+    pub success: &'static str,
+    pub scrim: &'static str,
+    pub shadow: &'static str,
 }
 
 impl ThemePreset {

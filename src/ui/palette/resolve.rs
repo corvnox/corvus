@@ -5,7 +5,7 @@
 use corvnox_types::Rgb8;
 use window::ui::Color;
 
-use crate::theme::ResolvedTheme;
+use crate::theme::{BackgroundMode, ResolvedTheme};
 
 use super::Palette;
 
@@ -14,29 +14,50 @@ impl Palette {
     #[must_use]
     pub fn from_theme(theme: ResolvedTheme) -> Self {
         let background = color(theme.background);
-        let fg = color(theme.ui_foreground);
-        let sidebar_bg = color(theme.sidebar_bg);
+        let light = background.is_light();
+        let scrim = color(theme.scrim).with_alpha(if light { 90 } else { 150 });
+        let shadow = color(theme.shadow).with_alpha(if light { 50 } else { 140 });
         Self {
             background,
             chrome_bg: color(theme.ui_background),
-            sidebar_bg,
+            sidebar_bg: color(theme.sidebar_bg),
+            pane_bg: color(theme.pane_bg),
+            modal_bg: color(theme.modal_bg),
+            popup_bg: color(theme.popup_bg),
+            workspace_bar_bg: color(theme.workspace_bar_bg),
+            terminal_strip_bg: color(theme.terminal_strip_bg),
+            sidebar_row_hover: color(theme.sidebar_row_hover),
+            sidebar_row_selected: color(theme.sidebar_row_selected),
             border: color(theme.border),
             divider: color(theme.divider),
-            fg,
-            muted: fg.mix(sidebar_bg, 42),
+            divider_hover: color(theme.divider_hover),
+            divider_active: color(theme.divider_active),
+            fg: color(theme.ui_foreground),
+            muted: color(theme.tab_inactive_fg),
+            disabled_fg: color(theme.disabled_fg),
             accent: color(theme.accent),
+            indicator: color(theme.indicator),
+            workspace_dot: color(theme.workspace_dot),
+            attention: color(theme.attention),
+            progress: color(theme.progress),
             focus: color(theme.focus),
+            focus_ring: color(theme.focus_ring),
             tab_active_bg: color(theme.tab_active_bg),
             tab_active_fg: color(theme.tab_active_fg),
             tab_inactive_fg: color(theme.tab_inactive_fg),
             selection_bg: color(theme.selection_bg),
             selection_fg: color(theme.selection_fg),
-            danger: Color::rgb(255, 107, 107),
-            warning: Color::rgb(255, 200, 87),
-            success: Color::rgb(120, 220, 140),
-            scrim: Color::rgba(0, 0, 0, if background.is_light() { 90 } else { 150 }),
-            shadow: Color::rgba(0, 0, 0, if background.is_light() { 50 } else { 140 }),
-            light: background.is_light(),
+            hover_overlay: color(theme.hover_overlay),
+            pressed_overlay: color(theme.pressed_overlay),
+            drop_target: color(theme.drop_target),
+            drop_target_border: color(theme.drop_target_border),
+            danger: color(theme.danger),
+            warning: color(theme.warning),
+            success: color(theme.success),
+            scrim,
+            shadow,
+            light,
+            gradient: theme.background_mode == BackgroundMode::Gradient,
         }
     }
 
@@ -50,14 +71,16 @@ impl Palette {
         }
     }
 
-    /// Hover/selected row background.
+    /// Hover row background token.
     #[must_use]
-    pub fn row_hover(self) -> Color {
-        if self.light {
-            self.sidebar_bg.mix(Color::BLACK, 10)
-        } else {
-            self.sidebar_bg.mix(Color::WHITE, 12)
-        }
+    pub const fn row_hover(self) -> Color {
+        self.sidebar_row_hover
+    }
+
+    /// Selected row background token.
+    #[must_use]
+    pub const fn row_selected(self) -> Color {
+        self.sidebar_row_selected
     }
 }
 

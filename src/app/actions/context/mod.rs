@@ -6,3 +6,4 @@ mod detach;
 mod dispatch;
 mod ssh;
 mod target;
+mod workspace_dispatch;

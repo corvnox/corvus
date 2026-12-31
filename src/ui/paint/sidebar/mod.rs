@@ -5,6 +5,8 @@
 mod chevron;
 mod entries;
 mod frame;
+mod header_actions;
+mod header_icons;
 mod headers;
 mod rows;
 mod search;

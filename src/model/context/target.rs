@@ -4,7 +4,7 @@
 
 use std::path::PathBuf;
 
-use crate::model::ids::{PaneId, TabId};
+use crate::model::ids::{PaneId, TabId, WorkspaceId};
 
 /// Element kind that received a contextual right click.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -37,7 +37,12 @@ pub enum ContextTarget {
         /// Pane id.
         pane: PaneId,
     },
-    /// Top tab strip entry.
+    /// Top workspace bar entry.
+    Workspace {
+        /// Workspace id.
+        workspace: WorkspaceId,
+    },
+    /// Terminal tab strip entry.
     Tab {
         /// Tab id.
         tab: TabId,

@@ -11,6 +11,7 @@ use crate::ui::model::ChromeModel;
 use crate::ui::palette::Palette;
 
 use super::borders::{expand_hit, paint_border};
+use super::divider::paint_one;
 use super::placeholder::paint_placeholder;
 
 /// Paints pane borders/dividers and placeholder messages for non-live panes.
@@ -24,13 +25,7 @@ pub(crate) fn paint(
 ) {
     let border = (model.ui.border_width as f32 * model.scale).round() as u32;
     for divider in &model.panes.layout.dividers {
-        canvas.fill_rect(
-            divider.rect.x,
-            divider.rect.y,
-            divider.rect.width as i32,
-            divider.rect.height as i32,
-            palette.divider,
-        );
+        paint_one(canvas, model, palette, divider);
         hit.dividers.push(DividerHit {
             rect: expand_hit(divider.rect, divider.axis, model.layout.divider_hit_px),
             split: divider.split,
@@ -41,7 +36,7 @@ pub(crate) fn paint(
     for slot in &model.panes.layout.slots {
         let active = model.panes.active_pane == Some(slot.pane);
         let border_color = if active {
-            palette.focus
+            palette.border.mix(palette.focus, 45)
         } else {
             palette.border
         };

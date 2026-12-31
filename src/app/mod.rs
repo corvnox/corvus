@@ -14,8 +14,12 @@ pub mod smoke;
 mod state;
 mod tabs;
 mod view;
+mod workspaces;
 
 mod actions;
+mod drag;
+mod drop;
+mod inline;
 
 pub use options::AppOptions;
 pub use state::{CorvusApp, open_folder};

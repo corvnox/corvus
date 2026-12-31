@@ -35,7 +35,7 @@ pub(super) fn paint_row(
         controls::panel(
             canvas,
             rect,
-            palette.row_hover(),
+            palette.row_selected(),
             palette.accent,
             (rect.height as f32 * 0.16).min(8.0),
         );

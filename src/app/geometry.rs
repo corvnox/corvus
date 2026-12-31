@@ -12,13 +12,9 @@ impl CorvusApp {
     /// Top-level chrome regions for the window size.
     #[must_use]
     pub fn regions(&self, width: u32, height: u32) -> Regions {
-        compute_regions(
-            width,
-            height,
-            self.scale as f32,
-            &self.config.ui,
-            self.sidebar.visible,
-        )
+        let mut ui = self.config.ui.clone();
+        ui.sidebar_width = self.sidebar.sidebar_width;
+        compute_regions(width, height, self.scale as f32, &ui, self.sidebar.visible)
     }
 
     /// Scaled pane border width in physical pixels.
@@ -84,5 +80,13 @@ impl CorvusApp {
             u16::try_from(cols).unwrap_or(u16::MAX).min(500),
             u16::try_from(rows).unwrap_or(u16::MAX).min(500),
         )
+    }
+}
+
+impl CorvusApp {
+    /// Updates stored window size after host resize (physical pixels).
+    pub fn note_window_size(&mut self, width: u32, height: u32) {
+        self.size = (width.max(1), height.max(1));
+        self.dirty = true;
     }
 }

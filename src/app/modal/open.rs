@@ -3,7 +3,7 @@
 //! Modal state helpers for opening SSH, theme, confirm and prompt dialogs.
 
 use crate::config::ThemeConfig;
-use crate::model::ids::TabId;
+use crate::model::ids::{TabId, WorkspaceId};
 use crate::model::sanitize::sanitize_or;
 use crate::ssh::ProfileDocument;
 
@@ -64,6 +64,16 @@ pub fn confirm_modal(
         body: sanitize_or(body, 400, ""),
         preview,
         action,
+    })
+}
+
+/// Opens a rename-workspace prompt.
+#[must_use]
+pub fn rename_workspace_prompt(workspace: WorkspaceId, current: &str) -> ModalState {
+    ModalState::Prompt(PromptState {
+        title: "Renombrar workspace".to_owned(),
+        value: current.to_owned(),
+        purpose: PromptPurpose::RenameWorkspace(workspace),
     })
 }
 

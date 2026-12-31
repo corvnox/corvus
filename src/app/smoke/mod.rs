@@ -2,7 +2,9 @@
 
 //! Smoke-mode paint verification: fails when chrome or panes are not painted.
 
+mod cursor;
 mod report;
+mod rows;
 mod verify;
 
 pub use report::SmokeReport;

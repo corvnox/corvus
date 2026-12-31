@@ -2,7 +2,7 @@
 
 //! Confirmation and prompt modal state containers.
 
-use crate::model::ids::TabId;
+use crate::model::ids::{PaneId, TabId, WorkspaceId};
 
 /// Pending action confirmed by the generic confirm dialog.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -17,6 +17,17 @@ pub enum ConfirmAction {
     DeleteRecent(usize),
     /// Close the active pane.
     ClosePane,
+    /// Close a workspace after confirmation.
+    CloseWorkspace(WorkspaceId),
+    /// Close a terminal tab after confirmation.
+    CloseTab(TabId),
+    /// Paste quoted text into a pane after confirmation.
+    PastePath {
+        /// Target pane.
+        pane: PaneId,
+        /// Quoted text to paste.
+        text: String,
+    },
 }
 
 /// Generic confirmation dialog state.
@@ -35,7 +46,9 @@ pub struct ConfirmState {
 /// Prompt purpose determining the submit action.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum PromptPurpose {
-    /// Rename a tab.
+    /// Rename a workspace.
+    RenameWorkspace(WorkspaceId),
+    /// Rename a terminal tab.
     RenameTab(TabId),
 }
 

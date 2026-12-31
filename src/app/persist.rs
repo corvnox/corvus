@@ -14,7 +14,11 @@ use super::state::CorvusApp;
 impl CorvusApp {
     /// Saves the separate state file atomically (`0600`), logging failures.
     pub fn persist(&mut self) {
-        let snapshot = state::snapshot(&self.workspace, &self.sidebar);
+        let logical = (
+            ((self.size.0 as f64) / self.scale).round().max(1.0) as u32,
+            ((self.size.1 as f64) / self.scale).round().max(1.0) as u32,
+        );
+        let snapshot = state::snapshot_with_window(&self.workspace, &self.sidebar, Some(logical));
         if let Err(error) = state::save(&self.state_path, &snapshot) {
             eprintln!("corvus: state save failed: {error}");
         }
@@ -41,12 +45,12 @@ impl CorvusApp {
         self.sidebar.favorites = restored.sidebar.favorites;
         self.sidebar.recent = restored.sidebar.recent;
         self.sidebar.visible = restored.sidebar.visible;
-        let panes: Vec<PaneId> = self
-            .workspace
-            .tabs
-            .iter()
-            .flat_map(|tab| tab.panes())
-            .collect();
+        self.sidebar.sidebar_width = restored.sidebar.sidebar_width;
+        self.sidebar.collapsed_workspaces = restored.sidebar.collapsed_workspaces;
+        if let Some((width, height)) = restored.window_size {
+            self.size = (width, height);
+        }
+        let panes: Vec<PaneId> = self.workspace.all_panes();
         for pane in panes {
             let Some(spec) = self.workspace.spec(pane).cloned() else {
                 continue;

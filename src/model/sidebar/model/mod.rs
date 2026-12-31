@@ -4,5 +4,9 @@
 
 mod folders;
 mod state;
+mod workspaces;
 
-pub use state::{MAX_FOLDER_ENTRIES, MAX_PATH_BYTES, SidebarModel};
+pub use state::{
+    DEFAULT_SIDEBAR_WIDTH, MAX_COLLAPSED_WORKSPACES, MAX_FOLDER_ENTRIES, MAX_PATH_BYTES,
+    MAX_SIDEBAR_WIDTH, MIN_SIDEBAR_WIDTH, SidebarModel,
+};

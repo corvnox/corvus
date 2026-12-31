@@ -47,6 +47,19 @@ impl CorvusApp {
                 }
             }
             ConfirmAction::ClosePane => self.close_active_pane(),
+            ConfirmAction::CloseWorkspace(workspace) => self.close_workspace(workspace),
+            ConfirmAction::CloseTab(tab) => self.close_tab(tab),
+            ConfirmAction::PastePath { pane, text } => {
+                let sent = self
+                    .runtimes
+                    .get_mut(&pane)
+                    .is_some_and(|runtime| runtime.send_paste(&text).is_ok());
+                self.notice = Some(String::from(if sent {
+                    "ruta pegada"
+                } else {
+                    "terminal no disponible"
+                }));
+            }
         }
         self.dirty = true;
     }

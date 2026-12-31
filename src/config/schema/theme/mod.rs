@@ -2,7 +2,10 @@
 
 //! Theme config schema with optional token overrides.
 
+mod default;
 mod methods;
 mod model;
+pub(crate) mod tokens;
 
 pub use model::ThemeConfig;
+pub use tokens::{TOKEN_NAMES, set_token, token_value};

@@ -27,12 +27,12 @@ pub(crate) fn paint(
         model.width,
         model.height,
         (620.0 * s).round() as u32,
-        (585.0 * s).round() as u32,
+        (700.0 * s).round() as u32,
     );
     controls::panel(
         canvas,
         rect,
-        palette.chrome_bg,
+        palette.modal_bg,
         palette.border,
         (12.0 * s).max(4.0),
     );
@@ -64,6 +64,8 @@ pub(crate) fn paint(
     );
     hit.modal.push((close, ModalHit::Close));
     let y = super::presets::paint(canvas, hit, view, rect, pad, inner_w, palette, fonts, s);
-    super::tokens::paint(canvas, hit, view, rect, pad, inner_w, y, palette, fonts, s);
+    super::tokens::paint(
+        canvas, hit, view, model, rect, pad, inner_w, y, palette, fonts,
+    );
     super::actions::paint(canvas, hit, view, rect, pad, inner_w, palette, fonts, s);
 }

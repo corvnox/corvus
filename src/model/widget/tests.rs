@@ -19,7 +19,7 @@ fn widget_snapshot_exposes_metadata_status_and_actions() {
     let extra = workspace
         .split_pane(tab, pane, Axis::Columns, PaneSpec::ssh("prod".into()), 8)
         .expect("split");
-    let mut tabs = workspace.tabs.clone();
+    let mut tabs = workspace.tabs().to_vec();
     tabs[0].attention = true;
     tabs[0].progress = Some(42);
     tabs[0].pinned = true;

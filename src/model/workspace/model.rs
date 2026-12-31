@@ -1,47 +1,59 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-//! Workspace model: tabs, pane specs, active selection and identifier space.
+//! Workspace hierarchy: named workspaces containing terminal tabs and splits.
 
 use std::collections::BTreeMap;
 
-use crate::model::ids::{PaneId, TabId};
+use crate::model::ids::{PaneId, TabId, WorkspaceId};
 use crate::model::pane::PaneSpec;
-use crate::model::tab::Tab;
 
-/// Maximum tabs accepted in a workspace.
+use super::space::Space;
+
+/// Maximum workspaces accepted in the app.
+pub const MAX_WORKSPACES: usize = 16;
+/// Maximum terminal tabs accepted across workspaces.
 pub const MAX_TABS: usize = 64;
 /// Maximum panes accepted across all tabs.
 pub const MAX_PANES: usize = 128;
 
-/// Complete tab/split workspace model without runtime PTY state.
+/// Complete workspace/terminal/split model without runtime PTY state.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Workspace {
-    /// Ordered tabs in the top tab strip.
-    pub tabs: Vec<Tab>,
-    /// Currently active tab identifier.
-    pub active_tab: Option<TabId>,
+    /// Ordered top-level workspaces.
+    pub spaces: Vec<Space>,
+    /// Currently active workspace identifier.
+    pub active_space: Option<WorkspaceId>,
     /// Pane specifications keyed by pane identifier.
     pub specs: BTreeMap<PaneId, PaneSpec>,
+    pub(super) next_space: u32,
     pub(super) next_tab: u32,
     pub(super) next_pane: u32,
 }
 
 impl Workspace {
-    /// Creates an empty workspace.
+    /// Creates an empty workspace collection.
     #[must_use]
     pub fn new() -> Self {
         Self::default()
     }
 
-    /// Rebuilds a workspace from validated persisted parts.
+    /// Rebuilds the hierarchy from validated persisted parts.
     #[must_use]
     pub fn from_parts(
-        tabs: Vec<Tab>,
+        spaces: Vec<Space>,
         specs: BTreeMap<PaneId, PaneSpec>,
-        active_tab: Option<TabId>,
+        active_space: Option<WorkspaceId>,
     ) -> Self {
-        let next_tab = tabs
+        let next_space = spaces
             .iter()
+            .map(|space| space.id.get())
+            .max()
+            .unwrap_or(0)
+            .saturating_add(1)
+            .max(1);
+        let next_tab = spaces
+            .iter()
+            .flat_map(|space| space.tabs.iter())
             .map(|tab| tab.id.get())
             .max()
             .unwrap_or(0)
@@ -55,12 +67,19 @@ impl Workspace {
             .saturating_add(1)
             .max(1);
         Self {
-            tabs,
-            active_tab,
+            spaces,
+            active_space,
             specs,
+            next_space,
             next_tab,
             next_pane,
         }
+    }
+
+    pub(super) fn allocate_space(&mut self) -> WorkspaceId {
+        let raw = self.next_space.max(1);
+        self.next_space = raw.saturating_add(1).max(1);
+        WorkspaceId::new(raw)
     }
 
     pub(super) fn allocate_tab(&mut self) -> TabId {

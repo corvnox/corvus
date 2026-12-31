@@ -11,6 +11,9 @@ pub(super) fn submit_prompt(app: &mut CorvusApp) {
         return;
     };
     match state.purpose {
+        PromptPurpose::RenameWorkspace(workspace) => {
+            app.rename_workspace(workspace, &state.value);
+        }
         PromptPurpose::RenameTab(tab) => app.rename_tab(tab, &state.value),
     }
     app.dirty = true;
@@ -61,16 +64,17 @@ pub fn modal_tab(app: &mut CorvusApp, backwards: bool) {
             }
         }
         Some(ModalState::Theme(state)) => {
+            let count = crate::config::TOKEN_NAMES.len();
             state.focus = Some(match state.focus {
                 None => {
                     if backwards {
-                        14
+                        count - 1
                     } else {
                         0
                     }
                 }
-                Some(index) if backwards => (index + 14) % 15,
-                Some(index) => (index + 1) % 15,
+                Some(index) if backwards => (index + count - 1) % count,
+                Some(index) => (index + 1) % count,
             });
         }
         _ => {}

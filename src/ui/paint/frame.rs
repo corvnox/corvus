@@ -10,7 +10,7 @@ use crate::ui::palette::Palette;
 use window::ui::Canvas;
 
 use super::controls;
-use super::{context, modal, palette_panel, panes, sidebar, status, tabs};
+use super::{context, drag, modal, palette_panel, panes, sidebar, status, tabs, workspaces};
 
 /// Painted canvas plus recorded hit regions.
 pub struct Painted {
@@ -34,8 +34,12 @@ pub fn paint(model: &ChromeModel, fonts: &mut UiFonts) -> Painted {
     );
     panes::paint(&mut canvas, &mut hit, model, &palette, &regions, fonts);
     sidebar::paint(&mut canvas, &mut hit, model, &palette, &regions, fonts);
+    workspaces::paint(&mut canvas, &mut hit, model, &palette, &regions, fonts);
     tabs::paint(&mut canvas, &mut hit, model, &palette, &regions, fonts);
     status::paint(&mut canvas, model, &palette, &regions, fonts);
+    if let Some(overlay) = &model.drag {
+        drag::paint(&mut canvas, overlay, &palette, model.scale);
+    }
     if let Some(menu) = &model.context {
         context::paint(&mut canvas, &mut hit, menu, model, &palette, fonts);
     }

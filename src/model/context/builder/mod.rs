@@ -6,5 +6,6 @@ mod entry;
 mod folder;
 mod item;
 mod tab;
+mod workspace;
 
 pub use entry::build_items;

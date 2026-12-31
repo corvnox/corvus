@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-//! Decoding one persisted tab, its pane specs and split tree.
+//! Decoding one persisted terminal tab, its pane specs and split tree.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::PathBuf;
@@ -9,15 +9,20 @@ use crate::model::ids::{PaneId, TabId};
 use crate::model::pane::{PaneSpec, SessionKind};
 use crate::model::split::PaneTree;
 use crate::model::tab::Tab;
+use crate::model::workspace::MAX_PANES;
 
 use super::super::error::StateError;
 use super::super::model::{PersistedKind, PersistedPane, PersistedTab};
 
 pub(super) fn decode_tab(
     persisted: PersistedTab,
+    seen_tabs: &mut BTreeSet<u32>,
     seen_panes: &mut BTreeSet<u32>,
 ) -> Result<(Tab, BTreeMap<PaneId, PaneSpec>, usize), StateError> {
-    if persisted.panes.is_empty() || persisted.panes.len() > crate::model::workspace::MAX_PANES {
+    if persisted.id == 0 || !seen_tabs.insert(persisted.id) {
+        return Err(StateError::Invalid("duplicate or zero tab id".into()));
+    }
+    if persisted.panes.is_empty() || persisted.panes.len() > MAX_PANES {
         return Err(StateError::Invalid("invalid pane count".into()));
     }
     let mut pane_ids = BTreeSet::new();

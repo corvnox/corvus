@@ -6,45 +6,46 @@ use window::ui::Color;
 
 /// Resolved straight-alpha colors used for chrome painting.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[allow(missing_docs)]
 pub struct Palette {
-    /// Terminal/window background.
     pub background: Color,
-    /// Tab/status chrome background.
     pub chrome_bg: Color,
-    /// Sidebar panel background.
     pub sidebar_bg: Color,
-    /// Pane border/margin color (dark grey Berlin default).
+    pub pane_bg: Color,
+    pub modal_bg: Color,
+    pub popup_bg: Color,
+    pub workspace_bar_bg: Color,
+    pub terminal_strip_bg: Color,
+    pub sidebar_row_hover: Color,
+    pub sidebar_row_selected: Color,
     pub border: Color,
-    /// Split divider color.
     pub divider: Color,
-    /// Primary text.
+    pub divider_hover: Color,
+    pub divider_active: Color,
     pub fg: Color,
-    /// Muted secondary text.
     pub muted: Color,
-    /// Accent color.
+    pub disabled_fg: Color,
     pub accent: Color,
-    /// Focus ring color.
+    pub indicator: Color,
+    pub workspace_dot: Color,
+    pub attention: Color,
+    pub progress: Color,
     pub focus: Color,
-    /// Active tab background.
+    pub focus_ring: Color,
     pub tab_active_bg: Color,
-    /// Active tab foreground.
     pub tab_active_fg: Color,
-    /// Inactive tab foreground.
     pub tab_inactive_fg: Color,
-    /// Selection background.
     pub selection_bg: Color,
-    /// Selection foreground.
     pub selection_fg: Color,
-    /// Danger/destructive accent.
+    pub hover_overlay: Color,
+    pub pressed_overlay: Color,
+    pub drop_target: Color,
+    pub drop_target_border: Color,
     pub danger: Color,
-    /// Warning accent.
     pub warning: Color,
-    /// Success accent.
     pub success: Color,
-    /// Modal dim scrim.
     pub scrim: Color,
-    /// Popup shadow color.
     pub shadow: Color,
-    /// Whether the background is light.
     pub light: bool,
+    pub gradient: bool,
 }

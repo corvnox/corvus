@@ -10,6 +10,7 @@ pub(super) fn validate_ui(config: &CorvusConfig) -> Result<(), ConfigError> {
     let ui = &config.ui;
     in_range_u32("ui.sidebar_width", ui.sidebar_width, 160, 480)?;
     in_range_u32("ui.tab_bar_height", ui.tab_bar_height, 28, 72)?;
+    in_range_u32("ui.terminal_tab_height", ui.terminal_tab_height, 24, 64)?;
     in_range_u32("ui.border_width", ui.border_width, 0, 12)?;
     in_range_u32("ui.divider_width", ui.divider_width, 2, 16)?;
     let font = &config.font;

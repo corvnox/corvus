@@ -1,13 +1,24 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-//! Hit region record types for tab, divider and modal controls.
+//! Hit region record types for workspace/tab, divider and modal controls.
 
 use crate::geometry::Rect;
-use crate::model::ids::{SplitId, TabId};
+use crate::model::ids::{SplitId, TabId, WorkspaceId};
 use crate::model::split::Axis;
 use crate::theme::ThemePreset;
 
-/// Tab strip slot with optional close button rectangle.
+/// Workspace top-bar slot with optional close button rectangle.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct WorkspaceHit {
+    /// Full workspace slot rectangle.
+    pub rect: Rect,
+    /// Workspace identifier.
+    pub workspace: WorkspaceId,
+    /// Close button rectangle when shown.
+    pub close: Option<Rect>,
+}
+
+/// Terminal tab strip slot with optional close button rectangle.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct TabHit {
     /// Full tab rectangle.

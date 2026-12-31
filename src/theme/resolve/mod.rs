@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-//! Resolved RGB theme tokens and renderer overrides.
+//! Resolving theme presets overlaid with config overrides.
 
+mod accessors;
 mod builder;
 mod model;
 
