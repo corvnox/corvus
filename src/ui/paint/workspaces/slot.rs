@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-//! Minimalist workspace slot: title, close button and selected indicator.
+//! Workspace slot: selected surface, icon, title and close target.
 
 use window::ui::{Canvas, Color};
 
@@ -11,10 +11,8 @@ use crate::ui::hit::WorkspaceHit;
 use crate::ui::model::WorkspaceTabItem;
 use crate::ui::palette::Palette;
 
+use super::{indicator, slot_meta};
 use crate::ui::paint::controls;
-use crate::ui::paint::tab_parts::paint_close;
-
-use super::indicator;
 
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn paint(
@@ -27,6 +25,9 @@ pub(crate) fn paint(
     close_size: u32,
     theme: &ResolvedTheme,
     hovered: bool,
+    pressed: bool,
+    close_hovered: bool,
+    hover_phase: f32,
 ) -> WorkspaceHit {
     let radius = (theme.radius.min(8) as f32 * scale).max(4.0);
     let accent = item
@@ -43,50 +44,40 @@ pub(crate) fn paint(
     );
     if item.active {
         indicator::paint_selected(canvas, inner, accent, palette, scale, radius);
-    } else if hovered {
+    } else if pressed || hovered {
+        let alpha = (255.0 * hover_phase.clamp(0.0, 1.0)) as u8;
+        let color = if pressed {
+            palette.pressed_overlay
+        } else {
+            palette.hover_overlay
+        };
         controls::panel(
             canvas,
             inner,
-            palette.hover_overlay,
+            color.with_alpha(alpha),
             Color::TRANSPARENT,
             radius,
         );
     }
     let pad = (8.0 * scale).round().max(4.0) as i32;
     let center = rect.y + (rect.height / 2) as i32;
-    indicator::paint_dot(canvas, item, inner, pad, center, accent, palette, scale);
-    let close_rect = Rect::new(
-        inner.right() - pad - close_size as i32,
-        center - (close_size as i32) / 2,
-        close_size,
-        close_size,
-    );
-    let title_x = inner.x + pad + (11.0 * scale) as i32;
-    let title_max = close_rect.x.saturating_sub(title_x + 4).max(0) as u32;
-    let title_color = if item.active {
-        palette.tab_active_fg
-    } else {
-        palette.tab_inactive_fg
-    };
-    let title = controls::fit_text(&mut fonts.title, &item.title, title_max);
-    controls::label(
+    indicator::paint_icon(canvas, item, inner, pad, accent, palette, scale);
+    let close = slot_meta::paint(
         canvas,
-        &mut fonts.title,
-        &title,
-        title_x,
+        item,
+        inner,
+        rect,
+        pad,
+        close_size,
         center,
-        title_color,
-        title_max,
+        palette,
+        fonts,
+        scale,
+        close_hovered,
     );
-    let close_color = if item.active {
-        palette.muted
-    } else {
-        palette.disabled_fg
-    };
-    paint_close(canvas, close_rect, close_color, scale);
     WorkspaceHit {
         rect,
         workspace: item.workspace,
-        close: Some(close_rect),
+        close: Some(close),
     }
 }

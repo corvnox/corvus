@@ -8,12 +8,12 @@ mod error;
 mod model;
 mod store;
 
-pub use decode::{RestoredState, decode};
-pub use encode::{snapshot, snapshot_with_window};
+pub use decode::{RestoredState, decode, decode_layout_tabs};
+pub use encode::{snapshot, snapshot_full, snapshot_with_window, snapshot_workspace};
 pub use error::StateError;
 pub use model::{
-    PersistedAxis, PersistedKind, PersistedNode, PersistedPane, PersistedState, PersistedTab,
-    PersistedWorkspace, STATE_VERSION,
+    PersistedAxis, PersistedKind, PersistedLayout, PersistedNode, PersistedPane, PersistedState,
+    PersistedTab, PersistedWorkspace, STATE_VERSION,
 };
 pub use store::{MAX_STATE_BYTES, load, save};
 

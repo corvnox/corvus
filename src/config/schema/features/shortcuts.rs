@@ -26,6 +26,7 @@ pub struct ShortcutsConfig {
     pub themes: String,
     pub palette: String,
     pub zoom: String,
+    pub paste_clipboard: String,
     pub quit: String,
 }
 
@@ -49,6 +50,7 @@ impl Default for ShortcutsConfig {
             themes: String::from("Ctrl+Shift+R"),
             palette: String::from("Ctrl+Shift+P"),
             zoom: String::from("F6"),
+            paste_clipboard: String::from("Ctrl+Shift+V"),
             quit: String::from("Ctrl+Shift+Q"),
         }
     }
@@ -57,7 +59,7 @@ impl Default for ShortcutsConfig {
 impl ShortcutsConfig {
     /// All configured bindings as (field name, chord string).
     #[must_use]
-    pub fn entries(&self) -> [(&'static str, &str); 18] {
+    pub fn entries(&self) -> [(&'static str, &str); 19] {
         [
             ("new_workspace", &self.new_workspace),
             ("close_workspace", &self.close_workspace),
@@ -76,6 +78,7 @@ impl ShortcutsConfig {
             ("themes", &self.themes),
             ("palette", &self.palette),
             ("zoom", &self.zoom),
+            ("paste_clipboard", &self.paste_clipboard),
             ("quit", &self.quit),
         ]
     }

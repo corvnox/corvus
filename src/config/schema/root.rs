@@ -4,6 +4,7 @@
 
 use serde::{Deserialize, Serialize};
 
+use crate::i18n::LanguageSetting;
 use crate::model::profile::ShellProfile;
 
 use super::features::{CursorConfig, MotionConfig, ProfileConfig, ShortcutsConfig, SshConfig};
@@ -19,6 +20,8 @@ pub const CONFIG_SCHEMA: u32 = 1;
 pub struct CorvusConfig {
     /// Schema version; must equal [`CONFIG_SCHEMA`].
     pub schema: u32,
+    /// UI language (`en` default, `es`, or `auto`).
+    pub language: LanguageSetting,
     /// Window chrome geometry and sidebar options.
     pub ui: UiConfig,
     /// Terminal font and padding options.
@@ -46,6 +49,7 @@ impl Default for CorvusConfig {
     fn default() -> Self {
         Self {
             schema: CONFIG_SCHEMA,
+            language: LanguageSetting::En,
             ui: UiConfig::default(),
             font: FontConfig::default(),
             theme: ThemeConfig::default(),

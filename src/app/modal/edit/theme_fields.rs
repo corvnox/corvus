@@ -2,13 +2,7 @@
 
 //! Theme token field labels and effective value extraction.
 
-use crate::config::{TOKEN_NAMES, ThemeConfig, set_token, token_value};
-
-/// Labels for theme token override fields.
-#[must_use]
-pub fn theme_token_labels() -> &'static [&'static str] {
-    &TOKEN_NAMES
-}
+use crate::config::{ThemeConfig, set_token, token_value};
 
 /// Current effective value of a theme token (override or preset).
 #[must_use]

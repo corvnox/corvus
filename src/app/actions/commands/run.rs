@@ -46,6 +46,7 @@ impl CorvusApp {
             CommandAction::NextPane => self.cycle_pane(false),
             CommandAction::PreviousPane => self.cycle_pane(true),
             CommandAction::ExportScrollback => super::export::export_active_scrollback(self),
+            CommandAction::PasteClipboard => self.paste_clipboard(),
             CommandAction::Quit => {
                 self.should_exit = true;
                 self.persist();

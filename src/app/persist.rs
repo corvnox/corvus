@@ -4,6 +4,7 @@
 
 use std::path::PathBuf;
 
+use crate::i18n::keys;
 use crate::model::ids::PaneId;
 use crate::model::pane::SessionKind;
 use crate::state;
@@ -18,7 +19,12 @@ impl CorvusApp {
             ((self.size.0 as f64) / self.scale).round().max(1.0) as u32,
             ((self.size.1 as f64) / self.scale).round().max(1.0) as u32,
         );
-        let snapshot = state::snapshot_with_window(&self.workspace, &self.sidebar, Some(logical));
+        let snapshot = state::snapshot_full(
+            &self.workspace,
+            &self.sidebar,
+            Some(logical),
+            self.layouts.clone(),
+        );
         if let Err(error) = state::save(&self.state_path, &snapshot) {
             eprintln!("corvus: state save failed: {error}");
         }
@@ -47,6 +53,7 @@ impl CorvusApp {
         self.sidebar.visible = restored.sidebar.visible;
         self.sidebar.sidebar_width = restored.sidebar.sidebar_width;
         self.sidebar.collapsed_workspaces = restored.sidebar.collapsed_workspaces;
+        self.layouts = restored.layouts;
         if let Some((width, height)) = restored.window_size {
             self.size = (width, height);
         }
@@ -78,7 +85,10 @@ impl CorvusApp {
                     .insert(pane, PaneRuntime::live(session, 80, 24, cwd));
             }
             Err(error) => {
-                self.notice = Some(format!("no se pudo restaurar una sesion: {error}"));
+                self.notice = Some(self.trf(
+                    keys::notice::NOTICE_SESSION_RESTORE_FAILED,
+                    &[("error", &error.to_string())],
+                ));
                 self.runtimes.insert(pane, PaneRuntime::pending());
             }
         }

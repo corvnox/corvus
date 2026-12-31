@@ -56,5 +56,29 @@ pub fn write_executable(path: &Path, content: &str) {
     fs::set_permissions(path, permissions).expect("chmod script");
 }
 
+/// Paints chrome at an explicit window size and stores hit/canvas.
+pub fn paint_at(app: &mut corvus::app::CorvusApp, width: u32, height: u32) {
+    app.size = (width, height);
+    let model = app.build_chrome_model(width, height);
+    let corvus::ui::paint::Painted { canvas, hit } =
+        corvus::ui::paint::paint(&model, &mut app.fonts);
+    app.hit = hit;
+    app.chrome_canvas = Some(canvas);
+}
+
+/// Creates a smoke app painted at an explicit size.
+pub fn smoke_app_at(tag: &str, width: u32, height: u32) -> (Sandbox, corvus::app::CorvusApp) {
+    let sandbox = Sandbox::new(tag);
+    let config = sandbox.path("missing-config.toml");
+    let mut app = corvus::app::CorvusApp::new(&corvus::app::AppOptions {
+        smoke: true,
+        config: Some(config),
+        ..corvus::app::AppOptions::default()
+    })
+    .expect("app");
+    paint_at(&mut app, width, height);
+    (sandbox, app)
+}
+
 mod drag;
 pub use drag::{center, drag, paint_hit, smoke_app_painted};

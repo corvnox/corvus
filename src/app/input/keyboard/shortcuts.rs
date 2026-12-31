@@ -36,6 +36,7 @@ pub fn shortcut_action(
         (&cfg.themes, CommandAction::OpenThemes),
         (&cfg.palette, CommandAction::OpenPalette),
         (&cfg.zoom, CommandAction::ToggleZoom),
+        (&cfg.paste_clipboard, CommandAction::PasteClipboard),
         (&cfg.quit, CommandAction::Quit),
     ];
     table

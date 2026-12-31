@@ -54,6 +54,7 @@ impl Default for ThemeConfig {
             divider_visual_width: 1,
             divider_radius: 0,
             background_mode: BackgroundMode::Solid,
+            high_contrast: false,
         }
     }
 }

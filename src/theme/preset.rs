@@ -21,15 +21,21 @@ pub enum ThemePreset {
     /// Solarized dark palette.
     #[serde(alias = "solarized_dark")]
     SolarizedDark,
+    /// Nord dark palette.
+    Nord,
+    /// Paper light palette.
+    Paper,
 }
 
 impl ThemePreset {
     /// Every preset in display order.
-    pub const ALL: [Self; 4] = [
+    pub const ALL: [Self; 6] = [
         Self::Berlin,
         Self::London,
         Self::Dracula,
         Self::SolarizedDark,
+        Self::Nord,
+        Self::Paper,
     ];
 
     /// Stable configuration name.
@@ -40,6 +46,8 @@ impl ThemePreset {
             Self::London => "london",
             Self::Dracula => "dracula",
             Self::SolarizedDark => "solarized-dark",
+            Self::Nord => "nord",
+            Self::Paper => "paper",
         }
     }
 
@@ -51,6 +59,8 @@ impl ThemePreset {
             Self::London => "London",
             Self::Dracula => "Dracula",
             Self::SolarizedDark => "Solarized Dark",
+            Self::Nord => "Nord",
+            Self::Paper => "Paper",
         }
     }
 
@@ -62,6 +72,8 @@ impl ThemePreset {
             "london" | "light" => Some(Self::London),
             "dracula" | "darcula" => Some(Self::Dracula),
             "solarized-dark" | "solarized_dark" | "solarizeddark" => Some(Self::SolarizedDark),
+            "nord" => Some(Self::Nord),
+            "paper" => Some(Self::Paper),
             _ => None,
         }
     }
@@ -73,7 +85,9 @@ impl ThemePreset {
             Self::Berlin => Self::London,
             Self::London => Self::Dracula,
             Self::Dracula => Self::SolarizedDark,
-            Self::SolarizedDark => Self::Berlin,
+            Self::SolarizedDark => Self::Nord,
+            Self::Nord => Self::Paper,
+            Self::Paper => Self::Berlin,
         }
     }
 }

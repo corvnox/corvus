@@ -36,7 +36,11 @@ pub(super) fn press(app: &mut CorvusApp, xi: i32, yi: i32) -> bool {
     }
     if contains(app.hit.sidebar_toggle_all, xi, yi) {
         let ids: Vec<_> = app.workspace.spaces.iter().map(|space| space.id).collect();
+        let any_expanded = ids.iter().any(|id| app.sidebar.is_workspace_expanded(*id));
         app.sidebar.toggle_all_workspaces(&ids);
+        for id in &ids {
+            app.begin_chevron_motion(*id, any_expanded, !any_expanded);
+        }
         app.persist();
         app.dirty = true;
         return true;

@@ -1,14 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-
 //! Building the palette from resolved theme tokens.
-
+use super::Palette;
+use crate::theme::{BackgroundMode, ResolvedTheme};
 use corvnox_types::Rgb8;
 use window::ui::Color;
-
-use crate::theme::{BackgroundMode, ResolvedTheme};
-
-use super::Palette;
-
 impl Palette {
     /// Builds the palette from resolved theme tokens.
     #[must_use]
@@ -17,7 +12,7 @@ impl Palette {
         let light = background.is_light();
         let scrim = color(theme.scrim).with_alpha(if light { 90 } else { 150 });
         let shadow = color(theme.shadow).with_alpha(if light { 50 } else { 140 });
-        Self {
+        let mut palette = Self {
             background,
             chrome_bg: color(theme.ui_background),
             sidebar_bg: color(theme.sidebar_bg),
@@ -58,9 +53,13 @@ impl Palette {
             shadow,
             light,
             gradient: theme.background_mode == BackgroundMode::Gradient,
+            high_contrast: theme.high_contrast,
+        };
+        if theme.high_contrast {
+            palette = palette.apply_high_contrast();
         }
+        palette
     }
-
     /// Recessed control background derived from the sidebar panel.
     #[must_use]
     pub fn control_bg(self) -> Color {
@@ -70,7 +69,6 @@ impl Palette {
             self.sidebar_bg.mix(Color::WHITE, 8)
         }
     }
-
     /// Hover row background token.
     #[must_use]
     pub const fn row_hover(self) -> Color {

@@ -4,6 +4,7 @@
 
 use crate::app::modal::{ConfirmAction, confirm_modal};
 use crate::app::state::CorvusApp;
+use crate::i18n::keys;
 use crate::model::sidebar::SidebarItem;
 
 pub(super) fn activate_focused(app: &mut CorvusApp) {
@@ -28,18 +29,19 @@ pub(super) fn rename_focused(app: &mut CorvusApp) {
 pub(super) fn close_focused(app: &mut CorvusApp) {
     match app.sidebar.focus.clone() {
         Some(SidebarItem::Workspace(workspace)) => {
-            let title = app
+            let (title, count) = app
                 .workspace
                 .space(workspace)
-                .map(|space| space.title.clone())
-                .unwrap_or_else(|| String::from("workspace"));
-            let count = app
-                .workspace
-                .space(workspace)
-                .map_or(0, |space| space.tabs.len());
+                .map(|space| (space.title.clone(), space.tabs.len()))
+                .unwrap_or_default();
+            let body = app.trf(
+                keys::modal::MODAL_CLOSE_WORKSPACE_BODY,
+                &[("title", &title), ("count", &count.to_string())],
+            );
             app.modal = Some(confirm_modal(
-                "Cerrar workspace",
-                &format!("Se cerrara '{title}' y sus {count} terminales."),
+                app.language,
+                app.tr(keys::modal::MODAL_CLOSE_WORKSPACE_TITLE),
+                &body,
                 None,
                 ConfirmAction::CloseWorkspace(workspace),
             ));
@@ -50,10 +52,12 @@ pub(super) fn close_focused(app: &mut CorvusApp) {
                 .workspace
                 .tab(tab)
                 .map(|tab| tab.title.clone())
-                .unwrap_or_else(|| String::from("terminal"));
+                .unwrap_or_default();
+            let body = app.trf(keys::modal::MODAL_CLOSE_TERMINAL_BODY, &[("title", &title)]);
             app.modal = Some(confirm_modal(
-                "Cerrar terminal",
-                &format!("Se cerrara la terminal '{title}'."),
+                app.language,
+                app.tr(keys::modal::MODAL_CLOSE_TERMINAL_TITLE),
+                &body,
                 None,
                 ConfirmAction::CloseTab(tab),
             ));

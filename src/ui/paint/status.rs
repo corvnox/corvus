@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-//! Bottom status bar showing workspace counts and helper status.
+//! Bottom status bar: active workspace/tab, cwd, panes/zoom, preset and helper.
 
 use window::ui::Canvas;
 
+use crate::i18n::{keys, text};
 use crate::ui::fonts::UiFonts;
 use crate::ui::layout::Regions;
 use crate::ui::model::ChromeModel;
@@ -38,29 +39,44 @@ pub(crate) fn paint(
                 .find(|item| item.workspace == id)
         })
         .map(|item| item.title.as_str())
-        .unwrap_or("sin workspace");
-    let active_title = model
+        .unwrap_or_else(|| text(model.lang, keys::chrome::STATUS_NO_WORKSPACE));
+    let active_tab = model
         .tabs
         .active
-        .and_then(|id| model.tabs.tabs.iter().find(|item| item.tab == id))
+        .and_then(|id| model.tabs.tabs.iter().find(|item| item.tab == id));
+    let tab_title = active_tab
         .map(|item| item.title.as_str())
-        .unwrap_or("sin terminal");
-    let left = format!(
-        "Corvus  |  {} workspaces  |  {}  ·  {} terminales  {} paneles  |  {}",
-        model.workspaces.items.len(),
-        workspace_title,
-        model.tabs.tabs.len(),
-        model.tabs.pane_count,
-        active_title
+        .unwrap_or_else(|| text(model.lang, keys::chrome::STATUS_NO_TERMINAL));
+    let mut left = crate::i18n::format(
+        model.lang,
+        keys::chrome::STATUS_SUMMARY,
+        &[
+            ("ws", &model.workspaces.items.len().to_string()),
+            ("ws_title", workspace_title),
+            ("tabs", &model.tabs.tabs.len().to_string()),
+            ("panes", &model.tabs.pane_count.to_string()),
+            ("tab_title", tab_title),
+        ],
     );
+    if model.panes.zoomed {
+        left.push_str("  ·  ");
+        left.push_str(text(model.lang, keys::chrome::STATUS_ZOOM));
+    }
+    if let Some(pane) = model.panes.active_pane
+        && let Some(info) = model.panes.panes.get(&pane)
+        && !info.detail.is_empty()
+    {
+        left.push_str("  ·  ");
+        left.push_str(&info.detail);
+    }
     let helper = model
         .sidebar
         .ssh
         .helper
         .as_deref()
-        .unwrap_or("ssh del sistema");
+        .unwrap_or_else(|| text(model.lang, keys::chrome::STATUS_SSH_FALLBACK));
     let right = format!("{}  |  {}", model.theme.preset_label(), helper);
-    let right_w = font_width(&mut fonts.small, &right);
+    let right_w = fonts.small.measure(&right) as i32;
     let left_max = bar.width.saturating_sub((right_w + 40).max(0) as u32);
     controls::label(
         canvas,
@@ -78,10 +94,6 @@ pub(crate) fn paint(
         bar.right() - pad - right_w,
         y_center,
         palette.muted,
-        right_w as u32 + 8,
+        (right_w + 8) as u32,
     );
-}
-
-fn font_width(font: &mut window::ui::UiFont, text: &str) -> i32 {
-    font.measure(text) as i32
 }

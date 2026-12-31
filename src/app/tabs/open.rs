@@ -4,6 +4,7 @@
 
 use std::path::PathBuf;
 
+use crate::i18n::keys;
 use crate::model::ids::{PaneId, TabId};
 use crate::model::pane::PaneSpec;
 use crate::model::sanitize::sanitize_or;
@@ -15,11 +16,12 @@ impl CorvusApp {
     /// Opens a folder as a new local tab and records it as recent.
     pub fn open_folder_tab(&mut self, path: PathBuf) {
         self.sidebar.add_recent(&path);
+        let shell = self.tr(keys::messages::TERMINAL_SHELL).to_owned();
         let label = path
             .file_name()
             .and_then(|name| name.to_str())
-            .map(|name| sanitize_or(name, MAX_TITLE_CHARS, "Shell"))
-            .unwrap_or_else(|| String::from("Shell"));
+            .map(|name| sanitize_or(name, MAX_TITLE_CHARS, &shell))
+            .unwrap_or(shell);
         let spec = PaneSpec::local(Some(path));
         self.open_spec_tab(spec, &label, None);
     }
@@ -31,7 +33,8 @@ impl CorvusApp {
             self.sidebar.add_recent(path);
         }
         let spec = PaneSpec::local(cwd);
-        self.open_spec_tab(spec, "Shell", None);
+        let title = self.tr(keys::messages::TERMINAL_SHELL).to_owned();
+        self.open_spec_tab(spec, &title, None);
     }
 
     /// Ensures at least one tab exists and the active tab is valid.
@@ -71,9 +74,10 @@ impl CorvusApp {
         title: &str,
         accent: Option<String>,
     ) -> Option<(TabId, PaneId)> {
+        self.scroll.tab = 0;
         let created = self.workspace.add_tab(spec.clone(), title, accent);
         let Some((tab, pane)) = created else {
-            self.notice = Some(String::from("limite de pestanas o paneles alcanzado"));
+            self.notice = Some(self.tr(keys::notice::NOTICE_TAB_LIMIT).to_owned());
             return None;
         };
         self.spawn_runtime(pane, &spec);

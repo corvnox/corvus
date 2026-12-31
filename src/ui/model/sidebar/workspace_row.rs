@@ -5,7 +5,7 @@
 use crate::model::ids::WorkspaceId;
 
 /// One workspace parent row in the sidebar tree.
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq)]
 pub struct SidebarWorkspaceRow {
     /// Stable workspace id.
     pub workspace: WorkspaceId,
@@ -21,6 +21,8 @@ pub struct SidebarWorkspaceRow {
     pub attention: bool,
     /// Aggregate progress percentage when any.
     pub progress: Option<u8>,
+    /// Animated chevron phase (0 collapsed..1 expanded).
+    pub chevron_phase: f32,
     /// Terminal tab count.
     pub terminals: usize,
     /// Pane count across terminals.

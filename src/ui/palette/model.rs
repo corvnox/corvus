@@ -48,4 +48,5 @@ pub struct Palette {
     pub shadow: Color,
     pub light: bool,
     pub gradient: bool,
+    pub high_contrast: bool,
 }

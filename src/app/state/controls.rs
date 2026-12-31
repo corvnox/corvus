@@ -63,7 +63,6 @@ impl CorvusApp {
     pub fn open_ssh(&mut self) {
         self.context = None;
         self.palette = None;
-        self.search_focused = false;
         self.modal = Some(ssh_modal());
         self.dirty = true;
     }

@@ -19,10 +19,14 @@ pub enum DragOverlayKind {
 }
 
 /// Painted drop target overlay rectangle.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct DragOverlay {
     /// Overlay rectangle in physical pixels.
     pub rect: Rect,
     /// Overlay drawing style.
     pub kind: DragOverlayKind,
+    /// Pointer position for the drag ghost.
+    pub pointer: Option<(i32, i32)>,
+    /// Short localized ghost label.
+    pub label: String,
 }

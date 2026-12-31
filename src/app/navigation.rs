@@ -9,6 +9,7 @@ use super::state::CorvusApp;
 impl CorvusApp {
     /// Focuses a tab by id.
     pub fn focus_tab(&mut self, tab: TabId) {
+        self.scroll.tab = 0;
         if self.workspace.focus_tab(tab) {
             self.dirty = true;
             self.persist();
@@ -25,6 +26,7 @@ impl CorvusApp {
 
     /// Cycles focus across top tabs.
     pub fn cycle_tab(&mut self, backwards: bool) {
+        self.scroll.tab = 0;
         self.workspace.cycle_tab(backwards);
         self.dirty = true;
         self.persist();

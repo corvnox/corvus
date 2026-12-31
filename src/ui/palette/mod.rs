@@ -2,6 +2,7 @@
 
 //! Chrome color palette resolved from the Corvus theme.
 
+mod high_contrast;
 mod model;
 mod resolve;
 

@@ -2,6 +2,7 @@
 
 //! Modal dialog painting: scrim plus SSH manager, theme, confirm and prompt.
 
+mod close;
 mod confirm;
 mod dialog_buttons;
 mod frame;

@@ -2,9 +2,8 @@
 
 //! Building the complete chrome paint model from app state.
 
-use crate::model::widget::build_tab_widget;
-use crate::ssh::ssh_visible;
-use crate::ui::model::{ChromeModel, SidebarView, SplitView, WorkspaceTabItem, WorkspaceTabsView};
+use crate::app::drag::PendingClick;
+use crate::ui::model::{ChromeModel, SplitView};
 
 use super::super::state::{CorvusApp, DragState};
 
@@ -21,61 +20,29 @@ impl CorvusApp {
             hover.drag_divider = Some(split);
         }
         hover.sidebar_resizing = matches!(self.drag, Some(DragState::Sidebar { .. }));
-        let workspaces = WorkspaceTabsView {
-            items: self
-                .workspace
-                .spaces
-                .iter()
-                .map(|space| WorkspaceTabItem {
-                    workspace: space.id,
-                    title: space.title.clone(),
-                    accent: space.accent.clone(),
-                    active: self.workspace.active_space == Some(space.id),
-                    attention: space.tabs.iter().any(|tab| tab.attention),
-                    terminals: space.tabs.len(),
-                    panes: space.pane_count(),
-                })
-                .collect(),
-            active: self.workspace.active_space,
-        };
-        let tabs = build_tab_widget(
-            self.workspace.tabs(),
-            &self.workspace.specs,
-            self.workspace.active_tab_id(),
-            |pane| super::panes::cwd_for(self, pane),
-            |pane| {
-                self.runtimes
-                    .get(&pane)
-                    .map(|rt| rt.status)
-                    .unwrap_or(crate::model::pane::PaneStatus::Pending)
-            },
-        );
-        let rows = super::sidebar::build_rows(self);
-        let inline = super::sidebar::inline_view(self);
-        let helper = self.ssh.helper.as_ref().map(std::path::PathBuf::from);
-        let ssh_vis = ssh_visible(&self.config.ssh, self.ssh.profiles.len(), helper.as_deref());
-        let sidebar_model = self.sidebar.clone();
+        let dragging = self.chrome_drag.as_ref().is_some_and(|drag| drag.active);
+        if !dragging {
+            match &self.pending_click {
+                Some(PendingClick::Workspace(id)) => hover.pressed_workspace = Some(*id),
+                Some(PendingClick::Tab(id)) => hover.pressed_tab = Some(*id),
+                _ => {}
+            }
+        }
         let mut ui = self.config.ui.clone();
         ui.sidebar_width = self.sidebar.sidebar_width;
         ChromeModel {
             width,
             height,
             scale: self.scale as f32,
+            lang: self.language,
+            motion: self.motion_frame(),
+            pointer: (self.pointer.0 as f32, self.pointer.1 as f32),
             theme: self.display_theme(),
             ui,
             layout: self.config.layout.clone(),
-            sidebar: SidebarView {
-                model: sidebar_model,
-                ssh: self.ssh.clone(),
-                profiles: self.profiles.clone(),
-                rows,
-                hover: self.hover_sidebar.clone(),
-                inline_rename: inline,
-                search_focused: self.search_focused,
-                ssh_visible: ssh_vis,
-            },
-            workspaces,
-            tabs,
+            sidebar: super::chrome_parts::sidebar(self),
+            workspaces: super::chrome_parts::workspaces(self),
+            tabs: super::chrome_parts::tabs(self),
             panes: SplitView {
                 tab: self.workspace.active_tab_id(),
                 layout,
@@ -90,8 +57,11 @@ impl CorvusApp {
             context: self.context.clone(),
             palette: super::palette::palette_view(self),
             notice: self.notice.clone(),
+            notices: super::chrome_parts::notices(self),
             hover,
             drag: super::overlay::drag_overlay(self),
+            workspace_scroll: self.scroll.workspace,
+            tab_scroll: self.scroll.tab,
         }
     }
 }

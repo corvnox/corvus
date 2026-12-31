@@ -21,6 +21,8 @@ pub struct SidebarView {
     pub rows: Vec<SidebarRow>,
     /// Current hovered sidebar item when any.
     pub hover: Option<SidebarItem>,
+    /// Currently pressed sidebar item when any.
+    pub pressed: Option<SidebarItem>,
     /// Inline rename field when editing.
     pub inline_rename: Option<InlineRenameView>,
     /// Whether the search field has keyboard focus.

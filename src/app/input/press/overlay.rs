@@ -21,7 +21,7 @@ pub(super) fn handle_overlay_press(app: &mut CorvusApp, xi: i32, yi: i32) -> boo
             let action = app
                 .palette
                 .as_ref()
-                .and_then(|state| state.selected_action());
+                .and_then(|state| state.selected_action(app.language));
             app.palette = None;
             if let Some(action) = action {
                 app.run_command(action);

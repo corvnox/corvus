@@ -84,9 +84,11 @@ pub fn decode(state: PersistedState) -> Result<RestoredState, StateError> {
         &state.recent,
         &seen_spaces,
     )?;
+    let layouts = super::layouts::decode_layouts(&state.layouts, &seen_spaces)?;
     Ok(RestoredState {
         workspace,
         sidebar,
         window_size,
+        layouts,
     })
 }

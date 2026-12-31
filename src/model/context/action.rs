@@ -67,6 +67,14 @@ pub enum ContextAction {
     },
     /// Rename a workspace.
     RenameWorkspace(WorkspaceId),
+    /// Edit the workspace accent color.
+    SetWorkspaceAccent(WorkspaceId),
+    /// Save the active layout of a workspace.
+    SaveWorkspaceLayout(WorkspaceId),
+    /// Restore the saved layout of a workspace.
+    RestoreWorkspaceLayout(WorkspaceId),
+    /// Delete a saved layout of a workspace.
+    DeleteWorkspaceLayout(WorkspaceId),
     /// Close a workspace.
     CloseWorkspace(WorkspaceId),
     /// Rename a terminal tab.

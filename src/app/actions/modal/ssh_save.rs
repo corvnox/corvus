@@ -4,6 +4,7 @@
 
 use crate::app::modal::ModalState;
 use crate::app::state::CorvusApp;
+use crate::i18n::keys;
 
 /// Validates and saves the SSH edit form, then refreshes the collection.
 pub(in crate::app::actions) fn ssh_save_edit(app: &mut CorvusApp) {
@@ -34,7 +35,7 @@ pub(in crate::app::actions) fn ssh_save_edit(app: &mut CorvusApp) {
                 state.selected = selected;
                 state.error = None;
             }
-            app.notice = Some(format!("perfil SSH guardado: {name}"));
+            app.notice = Some(app.trf(keys::notice::NOTICE_PROFILE_SAVED, &[("name", &name)]));
             app.dirty = true;
         }
         Err(error) => {

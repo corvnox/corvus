@@ -14,7 +14,9 @@ mod ssh;
 mod status;
 mod terminal_row;
 mod terminal_text;
+mod workspace_meta;
 mod workspace_row;
+mod workspace_title;
 mod workspaces;
 
 pub(crate) use count::section_count;

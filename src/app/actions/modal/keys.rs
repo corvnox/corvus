@@ -15,12 +15,25 @@ pub(super) fn submit_prompt(app: &mut CorvusApp) {
             app.rename_workspace(workspace, &state.value);
         }
         PromptPurpose::RenameTab(tab) => app.rename_tab(tab, &state.value),
+        PromptPurpose::WorkspaceAccent(workspace) => {
+            app.set_workspace_accent(workspace, &state.value);
+        }
+        PromptPurpose::SaveLayout(workspace) => {
+            app.save_workspace_layout(workspace, &state.value);
+        }
+        PromptPurpose::RestoreLayout(workspace) => {
+            app.restore_workspace_layout(workspace, &state.value);
+        }
+        PromptPurpose::DeleteLayout(workspace) => {
+            app.delete_workspace_layout(workspace, &state.value);
+        }
     }
     app.dirty = true;
 }
 
 /// Toggles boolean SSH fields or inserts a space in text fields.
 pub fn modal_toggle(app: &mut CorvusApp) {
+    let lang = app.language;
     let is_bool = matches!(
         app.modal.as_ref(),
         Some(ModalState::Ssh(state))
@@ -36,7 +49,7 @@ pub fn modal_toggle(app: &mut CorvusApp) {
                 "si"
             };
             let index = edit.focus;
-            let _ = ssh_set_field(edit, index, next);
+            let _ = ssh_set_field(edit, index, next, lang);
             inner.error = None;
         }
     } else {
@@ -64,8 +77,8 @@ pub fn modal_tab(app: &mut CorvusApp, backwards: bool) {
             }
         }
         Some(ModalState::Theme(state)) => {
-            let count = crate::config::TOKEN_NAMES.len();
-            state.focus = Some(match state.focus {
+            let count = crate::config::TOKEN_NAMES.len() + crate::app::modal::NUMERIC_COUNT;
+            let next = match state.focus {
                 None => {
                     if backwards {
                         count - 1
@@ -75,7 +88,10 @@ pub fn modal_tab(app: &mut CorvusApp, backwards: bool) {
                 }
                 Some(index) if backwards => (index + count - 1) % count,
                 Some(index) => (index + 1) % count,
-            });
+            };
+            state.focus = Some(next);
+            state.numeric_focus = next.checked_sub(crate::config::TOKEN_NAMES.len());
+            state.error = None;
         }
         _ => {}
     }

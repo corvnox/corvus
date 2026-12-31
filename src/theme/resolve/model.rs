@@ -54,5 +54,6 @@ pub struct ResolvedTheme {
     pub divider_visual_width: u32,
     pub divider_radius: u32,
     pub background_mode: BackgroundMode,
+    pub high_contrast: bool,
     pub preset_name: &'static str,
 }

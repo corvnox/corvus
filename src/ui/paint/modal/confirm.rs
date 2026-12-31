@@ -11,9 +11,8 @@ use crate::ui::model::{ChromeModel, ConfirmView};
 use crate::ui::palette::Palette;
 
 use super::super::controls;
-use crate::ui::layout::centered_modal as centered;
 
-/// Paints the confirmation dialog with preview and Yes/No buttons.
+/// Paints the confirmation dialog with preview and cancel/confirm buttons.
 pub(crate) fn paint(
     canvas: &mut Canvas,
     hit: &mut HitMap,
@@ -23,12 +22,14 @@ pub(crate) fn paint(
     fonts: &mut UiFonts,
 ) {
     let s = model.scale;
-    let rect = centered(
+    let slide = ((1.0 - model.motion.overlay) * 6.0 * s) as i32;
+    let base = crate::ui::layout::centered_modal(
         model.width,
         model.height,
         (520.0 * s).round() as u32,
         (260.0 * s).round() as u32,
     );
+    let rect = Rect::new(base.x, base.y + slide, base.width, base.height);
     controls::panel(
         canvas,
         rect,
@@ -48,9 +49,11 @@ pub(crate) fn paint(
         inner_w,
     );
     let mut y = rect.y + pad + (34.0 * s) as i32;
+    let max_lines = (((rect.bottom() - pad - (42.0 * s) as i32) - y).max(0) as f32
+        / (18.0 * s).max(1.0)) as usize;
     for line in controls::wrap_lines(&mut fonts.body, &view.body, inner_w)
         .into_iter()
-        .take(3)
+        .take(max_lines.clamp(1, 8))
     {
         controls::label(
             canvas,
@@ -73,5 +76,5 @@ pub(crate) fn paint(
         );
         controls::field(canvas, &mut fonts.small, field, preview, false, "", palette);
     }
-    super::dialog_buttons::paint(canvas, hit, rect, pad, palette, fonts, s);
+    super::dialog_buttons::paint(canvas, hit, rect, pad, palette, fonts, model, view.danger);
 }

@@ -5,4 +5,5 @@
 mod confirm;
 mod export;
 mod modals;
+mod paste;
 mod run;

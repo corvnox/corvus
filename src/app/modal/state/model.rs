@@ -63,8 +63,14 @@ pub struct ThemeModalState {
     pub original: ThemeConfig,
     /// Working theme applied live.
     pub working: ThemeConfig,
-    /// Focused token field index.
+    /// Focused token or numeric field index.
     pub focus: Option<usize>,
+    /// Focused numeric control index when editing numerics.
+    pub numeric_focus: Option<usize>,
+    /// Collapsed group flags.
+    pub collapsed: [bool; 6],
+    /// Vertical scroll offset in logical pixels.
+    pub scroll: i32,
     /// Sanitized validation error.
     pub error: Option<String>,
 }

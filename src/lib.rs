@@ -15,6 +15,7 @@ pub mod config;
 pub mod error;
 pub mod geometry;
 pub mod host;
+pub mod i18n;
 pub mod model;
 pub mod platform;
 pub mod ssh;

@@ -1,12 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-
 //! Hit region record types for workspace/tab, divider and modal controls.
-
 use crate::geometry::Rect;
 use crate::model::ids::{SplitId, TabId, WorkspaceId};
 use crate::model::split::Axis;
 use crate::theme::ThemePreset;
-
 /// Workspace top-bar slot with optional close button rectangle.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct WorkspaceHit {
@@ -73,6 +70,20 @@ pub enum ModalHit {
     ThemePreset(ThemePreset),
     /// Focus a theme token field.
     ThemeToken(usize),
+    /// Toggle a theme token group by index.
+    ThemeGroup(usize),
+    /// Focus a numeric theme field.
+    ThemeNumeric(usize),
+    /// Decrement a numeric theme field.
+    ThemeNumericDec(usize),
+    /// Increment a numeric theme field.
+    ThemeNumericInc(usize),
+    /// Import theme TOML from the bounded theme file.
+    ThemeImport,
+    /// Export theme TOML to the bounded theme file.
+    ThemeExport,
+    /// Revert to the originally saved theme.
+    ThemeRevert,
     /// Save theme config.
     ThemeSave,
     /// Reset theme to defaults.

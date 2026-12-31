@@ -76,3 +76,22 @@ fn new_surface_and_state_tokens_override_and_clamp() {
     assert_eq!(other.sidebar_row_hover, None);
     assert_eq!(other.divider_active, None);
 }
+
+#[test]
+fn high_contrast_tokens_force_opaque_and_clear_states() {
+    use crate::ui::palette::Palette;
+    let config = ThemeConfig {
+        high_contrast: true,
+        opacity: 0.7,
+        background_mode: crate::theme::BackgroundMode::Gradient,
+        ..ThemeConfig::default()
+    };
+    let resolved = ResolvedTheme::resolve(&config);
+    assert!(resolved.high_contrast);
+    let palette = Palette::from_theme(resolved);
+    assert!(palette.high_contrast);
+    assert_eq!(palette.muted, palette.fg);
+    assert_eq!(palette.border, palette.focus_ring);
+    assert_eq!(palette.indicator, palette.focus_ring);
+    assert!(palette.scrim.a >= 200);
+}

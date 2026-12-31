@@ -1,0 +1,19 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+//! Stable translation keys grouped by responsibility.
+#![allow(missing_docs)]
+
+pub mod a11y;
+pub mod all;
+pub mod chrome;
+pub mod common;
+pub mod context;
+pub mod layout;
+pub mod messages;
+mod missing;
+pub mod modal;
+pub mod notice;
+pub mod ssh;
+
+pub use all::{ALL, iter};
+pub use missing::MISSING;

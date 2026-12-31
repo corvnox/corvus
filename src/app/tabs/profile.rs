@@ -2,6 +2,7 @@
 
 //! Opening configured local shell profiles as tabs or splits.
 
+use crate::i18n::keys;
 use crate::model::pane::{PaneSpec, SessionKind};
 use crate::model::profile::ShellProfile;
 use crate::model::split::Axis;
@@ -12,7 +13,7 @@ impl CorvusApp {
     /// Opens a configured local shell profile as tab or split.
     pub fn open_profile(&mut self, index: usize, split: Option<Axis>) -> bool {
         let Some(profile) = self.profiles.get(index).cloned() else {
-            self.notice = Some(String::from("perfil no encontrado"));
+            self.notice = Some(self.tr(keys::notice::NOTICE_PROFILE_NOT_FOUND).to_owned());
             return false;
         };
         let spec = spec_for_profile(&profile);

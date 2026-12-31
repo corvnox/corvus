@@ -5,9 +5,13 @@
 mod chevron;
 mod entries;
 mod frame;
+mod frame_metrics;
 mod header_actions;
 mod header_icons;
 mod headers;
+mod hint;
+mod row_icon;
+mod row_surface;
 mod rows;
 mod search;
 

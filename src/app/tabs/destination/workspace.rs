@@ -2,6 +2,7 @@
 
 //! Opening tabs in an explicit workspace for drag/drop.
 
+use crate::i18n::keys;
 use crate::model::ids::WorkspaceId;
 use crate::model::pane::PaneSpec;
 use crate::terminal::PaneRuntime;
@@ -24,7 +25,7 @@ impl CorvusApp {
         }
         let created = self.workspace.add_tab(spec.clone(), title, accent);
         let Some((_, pane)) = created else {
-            self.notice = Some(String::from("limite de pestanas o paneles alcanzado"));
+            self.notice = Some(self.tr(keys::notice::NOTICE_TAB_LIMIT).to_owned());
             return false;
         };
         if pending {
@@ -45,8 +46,8 @@ impl CorvusApp {
         workspace: WorkspaceId,
         path: &std::path::Path,
     ) -> bool {
-        let Ok(canonical) = crate::app::open_folder(path) else {
-            self.notice = Some(String::from("carpeta invalida"));
+        let Ok(canonical) = crate::app::open_folder(path, self.language) else {
+            self.notice = Some(self.tr(keys::notice::NOTICE_FOLDER_INVALID).to_owned());
             return false;
         };
         let label = folder_label(&canonical);

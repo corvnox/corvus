@@ -1,15 +1,17 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-//! Grouped theme token rows in a compact two-column grid.
+//! Collapsible grouped theme token rows with swatches and scrolling.
 
 use window::ui::Canvas;
 
 use crate::geometry::Rect;
 use crate::ui::fonts::UiFonts;
 use crate::ui::hit::{HitMap, ModalHit};
+use crate::ui::icons;
 use crate::ui::model::{ChromeModel, THEME_GROUPS, ThemeView};
 use crate::ui::palette::Palette;
 
+use super::token_row::paint_token;
 use crate::ui::paint::controls;
 
 /// Paints grouped token rows and editable hex fields.
@@ -18,74 +20,66 @@ pub(super) fn paint(
     canvas: &mut Canvas,
     hit: &mut HitMap,
     view: &ThemeView,
-    model: &ChromeModel,
-    rect: Rect,
-    pad: i32,
-    inner_w: u32,
-    mut y: i32,
+    area: Rect,
     palette: &Palette,
     fonts: &mut UiFonts,
+    model: &ChromeModel,
 ) {
     let s = model.scale;
-    let bottom = rect.bottom() - pad - (58.0 * s) as i32;
-    let row_h = (17.0 * s).round().max(14.0) as u32;
-    let header_h = (15.0 * s).round().max(12.0) as i32;
+    let row_h = (24.0 * s).round().max(24.0) as u32;
+    let header_h = (24.0 * s).round().max(24.0) as i32;
     let gap = (8.0 * s).round().max(4.0) as u32;
-    let col_w = inner_w.saturating_sub(gap) / 2;
-    let label_w = (112.0 * s).round().max(72.0) as u32;
-    for (title, start, count) in THEME_GROUPS {
-        if y + header_h + row_h as i32 > bottom {
-            break;
+    let col_w = area.width.saturating_sub(gap) / 2;
+    let label_w = (96.0 * s).round().max(60.0) as u32;
+    let swatch = (10.0 * s).round().max(6.0) as u32;
+    let scroll = (view.scroll.max(0) as f32 * s).round() as i32;
+    let mut y = area.y - scroll;
+    for (group_index, (key, start, count)) in THEME_GROUPS.iter().enumerate() {
+        if y + header_h > area.y && y < area.bottom() {
+            let collapsed = view.collapsed.get(group_index).copied().unwrap_or(false);
+            let header = Rect::new(area.x, y, area.width, header_h as u32);
+            icons::chevron(
+                canvas,
+                header,
+                palette.muted,
+                if collapsed { 0.0 } else { 1.0 },
+                s,
+            );
+            let name = view.groups.get(group_index).copied().unwrap_or(key);
+            controls::label(
+                canvas,
+                &mut fonts.small,
+                name,
+                header.x + (16.0 * s) as i32,
+                y + header_h / 2,
+                palette.accent,
+                area.width.saturating_sub((20.0 * s) as u32),
+            );
+            hit.modal.push((header, ModalHit::ThemeGroup(group_index)));
         }
-        controls::label(
-            canvas,
-            &mut fonts.small,
-            title,
-            rect.x + pad,
-            y + header_h / 2,
-            palette.accent,
-            inner_w,
-        );
         y += header_h;
-        let rows = count.div_ceil(2) as u32;
+        if view.collapsed.get(group_index).copied().unwrap_or(false) {
+            continue;
+        }
+        let rows = (*count).div_ceil(2) as u32;
         for row in 0..rows {
-            if y + row_h as i32 > bottom {
-                break;
+            let row_top = y + row as i32 * row_h as i32;
+            if row_top + row_h as i32 <= area.y || row_top >= area.bottom() {
+                continue;
             }
             for col in 0..2usize {
                 let idx = row as usize * 2 + col;
-                if idx >= count {
+                if idx >= *count {
                     break;
                 }
                 let index = start + idx;
-                let Some((name, value)) = view.tokens.get(index) else {
-                    continue;
-                };
-                let x = rect.x + pad + col as i32 * (col_w as i32 + gap as i32);
-                let center = y + (row_h / 2) as i32;
-                controls::label(
-                    canvas,
-                    &mut fonts.small,
-                    name,
-                    x,
-                    center,
-                    palette.muted,
-                    label_w.saturating_sub(4),
+                let x = area.x + col as i32 * (col_w as i32 + gap as i32);
+                paint_token(
+                    canvas, hit, view, index, x, row_top, col_w, row_h, label_w, swatch, s,
+                    palette, fonts,
                 );
-                let field = Rect::new(x + label_w as i32, y, col_w.saturating_sub(label_w), row_h);
-                controls::field(
-                    canvas,
-                    &mut fonts.small,
-                    field,
-                    value,
-                    view.focus == Some(index),
-                    "preset",
-                    palette,
-                );
-                hit.modal.push((field, ModalHit::ThemeToken(index)));
             }
-            y += row_h as i32;
         }
-        y += (4.0 * s) as i32;
+        y += rows as i32 * row_h as i32 + (4.0 * s) as i32;
     }
 }

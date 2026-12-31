@@ -2,4 +2,5 @@
 
 //! Workspace lifecycle actions.
 
+mod accent;
 mod actions;

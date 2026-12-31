@@ -20,7 +20,11 @@ pub(crate) fn paint(
     palette: &Palette,
     fonts: &mut UiFonts,
 ) {
-    canvas.fill_rect(0, 0, model.width as i32, model.height as i32, palette.scrim);
+    let phase = model.motion.overlay.clamp(0.0, 1.0);
+    let scrim = palette
+        .scrim
+        .with_alpha((palette.scrim.a as f32 * phase) as u8);
+    canvas.fill_rect(0, 0, model.width as i32, model.height as i32, scrim);
     match modal {
         ModalView::Ssh(view) => ssh::paint(canvas, hit, view, model, palette, fonts),
         ModalView::Theme(view) => theme::paint(canvas, hit, view, model, palette, fonts),

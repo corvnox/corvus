@@ -5,6 +5,7 @@
 use window::ui::Canvas;
 
 use crate::geometry::Rect;
+use crate::i18n::{keys, text};
 use crate::ui::fonts::UiFonts;
 use crate::ui::hit::HitMap;
 use crate::ui::model::{ChromeModel, PaletteView};
@@ -27,11 +28,18 @@ pub(crate) fn paint(
         .min(model.width.saturating_sub(40))
         .max(120);
     let x = ((model.width.saturating_sub(width)) / 2) as i32;
-    let y = ((46.0 * scale).round() as i32).max(8);
+    let base_y = ((46.0 * scale).round() as i32).max(8);
+    let slide = ((1.0 - model.motion.overlay) * 8.0 * scale) as i32;
+    let y = base_y + slide;
     let field_h = (38.0 * scale).round().max(24.0) as u32;
-    let row_h = (28.0 * scale).round().max(18.0) as u32;
-    let shown = view.items.len().min(9);
-    let total_h = field_h + row_h * shown as u32 + (16.0 * scale) as u32;
+    let row_h = (32.0 * scale).round().max(22.0) as u32;
+    let visible = view.items.len().min(8);
+    let empty_h = if view.items.is_empty() {
+        (30.0 * scale) as u32
+    } else {
+        0
+    };
+    let total_h = field_h + row_h * visible as u32 + empty_h + (16.0 * scale) as u32;
     let rect = Rect::new(x, y, width, total_h);
     canvas.shadow(
         x as f32 + 2.0,
@@ -62,9 +70,21 @@ pub(crate) fn paint(
         field,
         &view.query,
         true,
-        "Escribe un comando...",
+        text(model.lang, keys::context::PALETTE_PLACEHOLDER),
         palette,
     );
+    if view.items.is_empty() {
+        controls::label(
+            canvas,
+            &mut fonts.small,
+            text(model.lang, keys::context::PALETTE_NO_RESULTS),
+            rect.x + pad + 8,
+            field.bottom() + pad + (14.0 * scale) as i32,
+            palette.muted,
+            width.saturating_sub((pad as u32) * 2 + 16),
+        );
+        return;
+    }
     palette_rows::paint(
         canvas,
         hit,

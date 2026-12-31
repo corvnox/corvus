@@ -43,10 +43,24 @@ pub struct HitMap {
     pub dividers: Vec<DividerHit>,
     /// Modal control hits.
     pub modal: Vec<(Rect, ModalHit)>,
-    /// Palette result rows in index order.
+    /// Palette result rows in visible order.
     pub palette_rows: Vec<Rect>,
-    /// Open context menu rows in item order.
+    /// First visible palette row index when scrolled.
+    pub palette_offset: usize,
+    /// Open context menu visible rows in item order.
     pub context_rows: Vec<Rect>,
+    /// First visible context menu item index.
+    pub context_offset: usize,
+    /// Sidebar maximum vertical scroll in physical pixels.
+    pub sidebar_scroll_max: i32,
+    /// Workspace bar maximum horizontal scroll in physical pixels.
+    pub workspace_scroll_max: i32,
+    /// Applied workspace bar horizontal scroll.
+    pub workspace_scroll: i32,
+    /// Terminal tab strip maximum horizontal scroll in physical pixels.
+    pub tab_scroll_max: i32,
+    /// Applied terminal tab strip horizontal scroll.
+    pub tab_scroll: i32,
 }
 
 impl HitMap {
@@ -65,6 +79,7 @@ impl HitMap {
         self.palette_rows
             .iter()
             .position(|rect| rect.contains(x, y))
+            .map(|index| index + self.palette_offset)
     }
 
     /// Finds a context menu item index at `(x, y)`.
@@ -73,5 +88,6 @@ impl HitMap {
         self.context_rows
             .iter()
             .position(|rect| rect.contains(x, y))
+            .map(|index| index + self.context_offset)
     }
 }

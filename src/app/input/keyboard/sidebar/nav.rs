@@ -40,6 +40,7 @@ pub(super) fn expand_or_child(app: &mut CorvusApp) {
     if let SidebarItem::Workspace(workspace) = focus {
         if !app.sidebar.is_workspace_expanded(workspace) {
             app.sidebar.set_workspace_collapsed(workspace, false);
+            app.begin_chevron_motion(workspace, false, true);
             app.persist();
         } else {
             let child = app.sidebar_nav_items().into_iter().find(|item| {
@@ -61,6 +62,7 @@ pub(super) fn collapse_or_parent(app: &mut CorvusApp) {
         SidebarItem::Workspace(workspace) => {
             if app.sidebar.is_workspace_expanded(workspace) {
                 app.sidebar.set_workspace_collapsed(workspace, true);
+                app.begin_chevron_motion(workspace, true, false);
                 app.persist();
                 app.dirty = true;
             }

@@ -76,5 +76,10 @@ pub(super) fn drag_overlay(app: &CorvusApp) -> Option<DragOverlay> {
             pane_zone(*rect, zone)
         }
     };
-    Some(DragOverlay { rect, kind })
+    Some(DragOverlay {
+        rect,
+        kind,
+        pointer: Some((app.pointer.0 as i32, app.pointer.1 as i32)),
+        label: super::overlay_label::drag_label(app, &drag.source),
+    })
 }

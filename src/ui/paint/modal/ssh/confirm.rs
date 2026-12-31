@@ -5,9 +5,10 @@
 use window::ui::Canvas;
 
 use crate::geometry::Rect;
+use crate::i18n::{Language, format, keys, text};
 use crate::ui::fonts::UiFonts;
 use crate::ui::hit::{HitMap, ModalHit};
-use crate::ui::model::{ChromeModel, SshConfirmView};
+use crate::ui::model::SshConfirmView;
 use crate::ui::palette::Palette;
 
 use crate::ui::paint::controls;
@@ -22,14 +23,14 @@ pub(super) fn paint(
     palette: &Palette,
     fonts: &mut UiFonts,
     scale: f32,
+    lang: Language,
 ) {
-    let _ = std::marker::PhantomData::<ChromeModel>;
     let pad_x = content.x;
     let mut y = content.y + (12.0 * scale) as i32;
     controls::label(
         canvas,
         &mut fonts.title,
-        &format!("Conectar a {}", view.name),
+        &format(lang, keys::ssh::SSH_CONFIRM_TITLE, &[("name", &view.name)]),
         pad_x,
         y,
         palette.fg,
@@ -46,8 +47,7 @@ pub(super) fn paint(
         content.width,
     );
     y += (22.0 * scale) as i32;
-    let preview = view.preview.clone();
-    for line in controls::wrap_lines(&mut fonts.small, &preview, content.width)
+    for line in controls::wrap_lines(&mut fonts.small, &view.preview, content.width)
         .into_iter()
         .take(5)
     {
@@ -66,13 +66,13 @@ pub(super) fn paint(
     controls::label(
         canvas,
         &mut fonts.small,
-        "Host key estricta (StrictHostKeyChecking=yes). No se guardan secretos.",
+        text(lang, keys::ssh::SSH_CONFIRM_NOTE),
         pad_x,
         y,
         palette.muted,
         content.width,
     );
-    let btn_h = (28.0 * scale).round().max(18.0) as u32;
+    let btn_h = (28.0 * scale).round().max(24.0) as u32;
     let btn_w = (120.0 * scale).round().max(76.0) as u32;
     let btn_y = content.bottom() - btn_h as i32;
     let cancel = Rect::new(content.x, btn_y, btn_w, btn_h);
@@ -81,7 +81,7 @@ pub(super) fn paint(
         canvas,
         &mut fonts.body,
         cancel,
-        "Cancelar",
+        text(lang, keys::common::COMMON_CANCEL),
         palette.control_bg(),
         palette.fg,
         5.0,
@@ -90,7 +90,7 @@ pub(super) fn paint(
         canvas,
         &mut fonts.body,
         ok,
-        "Conectar",
+        text(lang, keys::ssh::SSH_CONNECT),
         palette.accent,
         palette.background,
         5.0,

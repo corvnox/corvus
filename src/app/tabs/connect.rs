@@ -2,6 +2,7 @@
 
 //! Splitting the active pane and reconnecting pending SSH panes.
 
+use crate::i18n::keys;
 use crate::model::ids::PaneId;
 use crate::model::pane::{PaneSpec, SessionKind};
 use crate::model::split::Axis;
@@ -27,7 +28,10 @@ impl CorvusApp {
                 Some(pane)
             }
             Err(error) => {
-                self.notice = Some(format!("no se pudo dividir: {error}"));
+                self.notice = Some(self.trf(
+                    keys::notice::NOTICE_SPLIT_FAILED,
+                    &[("error", &error.to_string())],
+                ));
                 None
             }
         }
@@ -56,7 +60,10 @@ impl CorvusApp {
                 true
             }
             Err(error) => {
-                self.notice = Some(format!("ssh fallo: {error}"));
+                self.notice = Some(self.trf(
+                    keys::notice::NOTICE_SSH_FAILED,
+                    &[("error", &error.to_string())],
+                ));
                 false
             }
         }

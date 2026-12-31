@@ -12,10 +12,14 @@ use super::ssh_ops::{
     ssh_delete_selected, ssh_duplicate_selected, ssh_edit_selected, ssh_start_edit,
 };
 use super::ssh_save::ssh_save_edit;
-use super::theme_ops::theme_save;
+use super::theme_hit::theme_hit;
 
 /// Handles a click on a modal control.
 pub fn handle_modal_hit(app: &mut CorvusApp, hit: ModalHit) {
+    if theme_hit(app, &hit) {
+        app.dirty = true;
+        return;
+    }
     match hit {
         ModalHit::Close => app.modal = None,
         ModalHit::SshProfile(index) => {
@@ -52,28 +56,6 @@ pub fn handle_modal_hit(app: &mut CorvusApp, hit: ModalHit) {
                 state.confirm = None;
             }
         }
-        ModalHit::ThemePreset(preset) => {
-            if let Some(ModalState::Theme(state)) = app.modal.as_mut() {
-                state.working.preset = preset;
-                state.working.clear_overrides();
-                state.focus = None;
-                state.error = None;
-            }
-        }
-        ModalHit::ThemeToken(index) => {
-            if let Some(ModalState::Theme(state)) = app.modal.as_mut() {
-                state.focus = Some(index);
-                state.error = None;
-            }
-        }
-        ModalHit::ThemeSave => theme_save(app),
-        ModalHit::ThemeReset => {
-            if let Some(ModalState::Theme(state)) = app.modal.as_mut() {
-                state.working = crate::config::ThemeConfig::default();
-                state.focus = None;
-                state.error = None;
-            }
-        }
         ModalHit::ConfirmYes => {
             if let Some(ModalState::Confirm(state)) = app.modal.take() {
                 app.confirm_action(state.action);
@@ -81,6 +63,14 @@ pub fn handle_modal_hit(app: &mut CorvusApp, hit: ModalHit) {
         }
         ModalHit::ConfirmNo | ModalHit::PromptCancel => app.modal = None,
         ModalHit::PromptSubmit => submit_prompt(app),
+        _ => {}
     }
     app.dirty = true;
+}
+
+impl CorvusApp {
+    /// Public modal-control click entrypoint (used by tests and host adapters).
+    pub fn modal_hit(&mut self, hit: ModalHit) {
+        handle_modal_hit(self, hit);
+    }
 }

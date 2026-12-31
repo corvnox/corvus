@@ -2,9 +2,8 @@
 
 //! Atomic `0600` export file writing.
 
-use std::fs::{self, OpenOptions};
+use std::fs;
 use std::io::Write;
-use std::os::unix::fs::OpenOptionsExt;
 use std::path::Path;
 
 use crate::error::CorvusError;
@@ -29,12 +28,7 @@ pub fn save_export(path: &Path, text: &str) -> Result<(), CorvusError> {
         std::process::id()
     ));
     let write = || -> std::io::Result<()> {
-        let mut file = OpenOptions::new()
-            .write(true)
-            .create(true)
-            .truncate(true)
-            .mode(0o600)
-            .open(&temp)?;
+        let mut file = crate::platform::create_private(&temp)?;
         file.write_all(text.as_bytes())?;
         file.sync_all()?;
         Ok(())

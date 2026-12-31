@@ -15,9 +15,9 @@ pub use load::{MAX_CONFIG_BYTES, load, parse};
 pub use paths::{config_path, parent_dir, state_path};
 pub use save::save_atomic;
 pub use schema::{
-    CONFIG_SCHEMA, CorvusConfig, CursorConfig, CursorShape, CursorStyle, FontConfig, LayoutConfig,
-    MotionConfig, ProfileConfig, RestoreConfig, ShortcutsConfig, SshConfig, TOKEN_NAMES,
-    ThemeConfig, UiConfig, set_token, token_value,
+    CONFIG_SCHEMA, CorvusConfig, CursorConfig, CursorShape, CursorStyle, Density, FontConfig,
+    LayoutConfig, MotionConfig, ProfileConfig, RestoreConfig, ShortcutsConfig, SshConfig,
+    TOKEN_NAMES, ThemeConfig, UiConfig, set_token, token_value,
 };
 
 #[cfg(test)]

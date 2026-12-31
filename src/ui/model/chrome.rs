@@ -8,7 +8,8 @@ use crate::model::widget::TabWidgetSnapshot;
 use crate::theme::ResolvedTheme;
 
 use super::{
-    ChromeHover, DragOverlay, ModalView, PaletteView, SidebarView, SplitView, WorkspaceTabsView,
+    ChromeHover, DragOverlay, ModalView, MotionFrame, PaletteView, SidebarView, SplitView,
+    WorkspaceTabsView,
 };
 
 /// Everything the paint layer needs for one frame.
@@ -19,6 +20,12 @@ pub struct ChromeModel {
     pub height: u32,
     /// DPI scale factor.
     pub scale: f32,
+    /// Active UI language.
+    pub lang: crate::i18n::Language,
+    /// Motion phase values for this frame.
+    pub motion: MotionFrame,
+    /// Pointer position in physical pixels.
+    pub pointer: (f32, f32),
     /// Resolved theme tokens.
     pub theme: ResolvedTheme,
     /// Chrome geometry config.
@@ -41,8 +48,14 @@ pub struct ChromeModel {
     pub palette: Option<PaletteView>,
     /// Transient notice toast.
     pub notice: Option<String>,
+    /// Stacked recent notices toasts.
+    pub notices: Vec<String>,
     /// Pointer hover and drag visual state.
     pub hover: ChromeHover,
     /// Active drop target overlay when dragging.
     pub drag: Option<DragOverlay>,
+    /// Workspace bar horizontal scroll offset in physical pixels.
+    pub workspace_scroll: i32,
+    /// Terminal tab strip horizontal scroll offset in physical pixels.
+    pub tab_scroll: i32,
 }

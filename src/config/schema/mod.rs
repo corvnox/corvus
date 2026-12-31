@@ -12,4 +12,4 @@ pub use features::{
 };
 pub use root::{CONFIG_SCHEMA, CorvusConfig};
 pub use theme::{TOKEN_NAMES, ThemeConfig, set_token, token_value};
-pub use ui::{FontConfig, LayoutConfig, RestoreConfig, UiConfig};
+pub use ui::{Density, FontConfig, LayoutConfig, RestoreConfig, UiConfig};
