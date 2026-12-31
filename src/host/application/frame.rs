@@ -1,0 +1,69 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+//! Frame rendering: chrome paint, terminal surfaces, smoke verification and present.
+
+use crate::app::smoke::verify_painted;
+use crate::error::CorvusError;
+use crate::ui::paint::{Painted, paint};
+
+use super::state::Application;
+
+impl Application {
+    pub(super) fn render(&mut self) -> Result<(), CorvusError> {
+        let Some(window) = self.window.clone() else {
+            return Ok(());
+        };
+        if self.gpu.is_none() {
+            return Ok(());
+        }
+        let size = window.inner_size();
+        if size.width == 0 || size.height == 0 {
+            return Ok(());
+        }
+        let app = &mut self.app;
+        app.size = (size.width, size.height);
+        app.pump_all();
+        let model = app.build_chrome_model(size.width, size.height);
+        let Painted { canvas, hit } = paint(&model, &mut app.fonts);
+        app.hit = hit;
+        app.chrome_canvas = Some(canvas);
+        app.sync_and_render_panes(size.width, size.height)?;
+        if app.smoke {
+            let canvas = app
+                .chrome_canvas
+                .as_ref()
+                .ok_or_else(|| CorvusError::Render("missing chrome canvas".into()))?;
+            let report = verify_painted(app, canvas, &app.hit)?;
+            app.last_smoke = Some(report);
+        }
+        let gpu = self
+            .gpu
+            .as_mut()
+            .ok_or_else(|| CorvusError::Render("missing GPU presenter".into()))?;
+        gpu.set_background_color(app.theme.background);
+        gpu.set_background_opacity(app.theme.opacity);
+        gpu.set_opacity(app.theme.opacity);
+        let views = app.build_views(size.width, size.height);
+        gpu.present_views(&views)
+            .map_err(|error| CorvusError::Render(error.to_string()))?;
+        app.frames = app.frames.saturating_add(1);
+        app.dirty = false;
+        if app.smoke && app.frames >= 2 && !app.smoke_reported {
+            if let Some(report) = app.last_smoke {
+                println!(
+                    "CORVUS_SMOKE_OK frames={} tabs={} panes={} surfaces={} sidebar_px={} tab_px={} divider_px={}",
+                    app.frames,
+                    report.tabs,
+                    report.panes,
+                    report.surfaces,
+                    report.sidebar_pixels,
+                    report.tab_pixels,
+                    report.divider_pixels
+                );
+            }
+            app.smoke_reported = true;
+            app.should_exit = true;
+        }
+        Ok(())
+    }
+}

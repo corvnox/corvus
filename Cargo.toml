@@ -1,0 +1,47 @@
+[package]
+name = "corvus"
+description = "Corvus terminal session manager app for Corvnox Terminal"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100"
+license = "GPL-3.0-or-later"
+repository = "https://github.com/corvnox/corvus"
+
+[lib]
+name = "corvus"
+path = "src/lib.rs"
+
+[[bin]]
+name = "corvus"
+path = "src/main.rs"
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+
+[dependencies]
+winit = { version = "0.30.13", features = ["rwh_06"] }
+wgpu = "31.0.1"
+pollster = "0.4"
+serde = { version = "=1.0.230", features = ["derive"] }
+toml = "=1.2.3"
+window = { path = "../window" }
+corvnox-session = { path = "../session" }
+corvnox-render = { path = "../render" }
+corvnox-graphics = { path = "../graphics" }
+corvnox-input = { path = "../input" }
+corvnox-types = { path = "../libs/types" }
+corvnox-ssh = { path = "../corvnox-ssh" }
+corvnox-kernel = { path = "../kernel" }
+arboard = "3"
+
+[patch."https://github.com/corvnox/kernel"]
+corvnox-kernel = { path = "../kernel" }
+arboard = "3"
+
+[patch."https://github.com/corvnox/libs"]
+corvnox-types = { path = "../libs/types" }
+corvnox-text = { path = "../libs/text" }
+corvnox-vt = { path = "../libs/vt" }

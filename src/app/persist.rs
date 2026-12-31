@@ -1,0 +1,82 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+//! Separate state persistence snapshot/save and startup restore.
+
+use std::path::PathBuf;
+
+use crate::model::ids::PaneId;
+use crate::model::pane::SessionKind;
+use crate::state;
+use crate::terminal::PaneRuntime;
+
+use super::state::CorvusApp;
+
+impl CorvusApp {
+    /// Saves the separate state file atomically (`0600`), logging failures.
+    pub fn persist(&mut self) {
+        let snapshot = state::snapshot(&self.workspace, &self.sidebar);
+        if let Err(error) = state::save(&self.state_path, &snapshot) {
+            eprintln!("corvus: state save failed: {error}");
+        }
+    }
+
+    /// Restores tabs, layout and folders from the state file when valid.
+    pub(super) fn restore_state(&mut self) {
+        let persisted = match state::load(&self.state_path) {
+            Ok(Some(persisted)) => persisted,
+            Ok(None) => return,
+            Err(error) => {
+                eprintln!("corvus: ignoring unreadable state: {error}");
+                return;
+            }
+        };
+        let restored = match state::decode(persisted) {
+            Ok(restored) => restored,
+            Err(error) => {
+                eprintln!("corvus: ignoring invalid state: {error}");
+                return;
+            }
+        };
+        self.workspace = restored.workspace;
+        self.sidebar.favorites = restored.sidebar.favorites;
+        self.sidebar.recent = restored.sidebar.recent;
+        self.sidebar.visible = restored.sidebar.visible;
+        let panes: Vec<PaneId> = self
+            .workspace
+            .tabs
+            .iter()
+            .flat_map(|tab| tab.panes())
+            .collect();
+        for pane in panes {
+            let Some(spec) = self.workspace.spec(pane).cloned() else {
+                continue;
+            };
+            if spec.kind == SessionKind::Ssh {
+                self.runtimes.insert(pane, PaneRuntime::pending());
+                continue;
+            }
+            self.spawn_local_restored(pane, &spec);
+        }
+        self.dirty = true;
+    }
+
+    fn spawn_local_restored(&mut self, pane: PaneId, spec: &crate::model::pane::PaneSpec) {
+        let context = crate::terminal::SpawnContext {
+            profiles: &self.profiles,
+            ssh: &self.ssh_store,
+            colors: self.theme.terminal_colors(),
+            scrollback_lines: 10_000,
+        };
+        match crate::terminal::spawn_for(spec, 80, 24, &context) {
+            Ok(session) => {
+                let cwd: Option<PathBuf> = spec.cwd.clone();
+                self.runtimes
+                    .insert(pane, PaneRuntime::live(session, 80, 24, cwd));
+            }
+            Err(error) => {
+                self.notice = Some(format!("no se pudo restaurar una sesion: {error}"));
+                self.runtimes.insert(pane, PaneRuntime::pending());
+            }
+        }
+    }
+}

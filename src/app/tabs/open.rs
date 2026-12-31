@@ -1,0 +1,72 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+//! Opening local tabs and specs with sanitized titles.
+
+use std::path::PathBuf;
+
+use crate::model::ids::{PaneId, TabId};
+use crate::model::pane::PaneSpec;
+use crate::model::sanitize::sanitize_or;
+use crate::model::tab::MAX_TITLE_CHARS;
+
+use super::super::state::CorvusApp;
+
+impl CorvusApp {
+    /// Opens a folder as a new local tab and records it as recent.
+    pub fn open_folder_tab(&mut self, path: PathBuf) {
+        self.sidebar.add_recent(&path);
+        let label = path
+            .file_name()
+            .and_then(|name| name.to_str())
+            .map(|name| sanitize_or(name, MAX_TITLE_CHARS, "Shell"))
+            .unwrap_or_else(|| String::from("Shell"));
+        let spec = PaneSpec::local(Some(path));
+        self.open_spec_tab(spec, &label, None);
+    }
+
+    /// Opens a local shell tab in the current directory.
+    pub fn open_default_tab(&mut self) {
+        let cwd = std::env::current_dir().ok();
+        if let Some(path) = &cwd {
+            self.sidebar.add_recent(path);
+        }
+        let spec = PaneSpec::local(cwd);
+        self.open_spec_tab(spec, "Shell", None);
+    }
+
+    /// Ensures at least one tab exists and the active tab is valid.
+    pub fn ensure_tab(&mut self) {
+        if self.workspace.tabs.is_empty() {
+            self.open_default_tab();
+            return;
+        }
+        let valid = self
+            .workspace
+            .active_tab
+            .and_then(|id| self.workspace.tab(id))
+            .is_some();
+        if !valid {
+            let id = self.workspace.tabs[0].id;
+            self.workspace.focus_tab(id);
+        }
+    }
+
+    /// Opens a new tab from a pane specification and spawns its runtime.
+    pub fn open_spec_tab(
+        &mut self,
+        spec: PaneSpec,
+        title: &str,
+        accent: Option<String>,
+    ) -> Option<(TabId, PaneId)> {
+        let created = self.workspace.add_tab(spec.clone(), title, accent);
+        let Some((tab, pane)) = created else {
+            self.notice = Some(String::from("limite de pestanas o paneles alcanzado"));
+            return None;
+        };
+        self.spawn_runtime(pane, &spec);
+        self.dismiss_overlays();
+        self.dirty = true;
+        self.persist();
+        Some((tab, pane))
+    }
+}

@@ -1,0 +1,31 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+//! Pane runtime spawning for local, profile and confirmed SSH specs.
+
+use crate::model::ids::PaneId;
+use crate::model::pane::PaneSpec;
+use crate::terminal::{PaneRuntime, SpawnContext, spawn_for};
+
+use super::super::state::CorvusApp;
+
+impl CorvusApp {
+    pub(crate) fn spawn_runtime(&mut self, pane: PaneId, spec: &PaneSpec) {
+        let context = SpawnContext {
+            profiles: &self.profiles,
+            ssh: &self.ssh_store,
+            colors: self.theme.terminal_colors(),
+            scrollback_lines: 10_000,
+        };
+        let spawned = spawn_for(spec, 80, 24, &context);
+        match spawned {
+            Ok(session) => {
+                let runtime = PaneRuntime::live(session, 80, 24, spec.cwd.clone());
+                self.runtimes.insert(pane, runtime);
+            }
+            Err(error) => {
+                self.notice = Some(format!("no se pudo abrir la sesion: {error}"));
+                self.runtimes.insert(pane, PaneRuntime::pending());
+            }
+        }
+    }
+}

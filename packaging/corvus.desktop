@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Corvus
+GenericName=Terminal Session Manager
+Comment=Launch and manage Corvnox terminal sessions
+Exec=corvus %F
+Icon=corvus
+Terminal=false
+Categories=System;TerminalEmulator;
+StartupNotify=true
+StartupWMClass=corvus
