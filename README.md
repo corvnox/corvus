@@ -70,7 +70,10 @@ and `corvnox-types`.
   pin, detach and pane actions.
 - Free recursive split tree (no fixed grid, configurable `max_panes`), draggable
   dividers with minimum pane clamps, per-tab zoom and pane focus/cycling.
-- Minimalist Berlin dark grey borders/dividers by default (1px pane border,
+- Minimalist Berlin surfaces with rounded floating pane **islands** by default
+  (configurable `ui.pane_islands`, `ui.pane_gap`, `ui.pane_radius`), soft rounded
+  divider pill handles and masked rounded pane corners; flat mode remains available
+  (`pane_islands = false`) with 1px pane border,
   centered slim divider line), fully token-configurable via the theme panel 2.0
   (39 surface/text/border/state tokens, live preview mockup, inline WCAG
   contrast, preset swatches Berlin/London/Dracula/Solarized Dark/Nord/Paper,
@@ -104,6 +107,42 @@ and `corvnox-types`.
 - Terminal images rendered natively in panes: Kitty graphics, Sixel and iTerm2
   inline images via bounded `corvnox-graphics` stores, placements and renderer
   image layers (Kitty query replies forwarded back to the PTY).
+- Redesigned calm graphite-slate Berlin theme (soft blue accent, 1 px hairlines,
+  elevated islands, compact typography), hamburger sidebar toggle, top-bar search
+  capsule as the single search (sidebar search removed), compact icon toolbar and
+  window-style command palette (620 px panel, recessed search, 32 px rows,
+  centered accent-tinted selection, right-aligned chords).
+- Navigation: fuzzy command palette (stable scoring, match highlight, sections,
+  persisted bounded recents, contextual disabled reasons, visible chords) and
+  global quick-open (`Ctrl+P`) across workspaces, tabs, SSH, profiles, folders,
+  layouts, commands and bounded active-workspace files/folders.
+- Terminal text layer: mouse selection + double-click word + copy, keyboard copy
+  mode (`window::workspace::copy_mode`), scrollback search overlay
+  (`window::ui::search`), pane scrollbar, complete pane context menu, clipboard
+  caps and paste risk confirmation.
+- Files and preview: editor-style overlay with rounded tree/preview islands,
+  canonical-root lazy tree (dirs first, configurable hidden, depth/entry limits,
+  symlink/escape rejection), breadcrumb header, numbered monospace preview with
+  bounded lexical colors, explicit click/Enter mechanics and compact actions;
+  new-terminal launcher, native dialog adapter + in-app fallback, confirmed open.
+- Settings and keymap: live general settings panel (language, `[ui]`, `[font]`,
+  `[cursor]`, `[motion]`, `[restore]`, `[layout]`, `[ssh]`, `[files]`, theme
+  access) with save/revert/reset; keymap editor editing `[shortcuts]` with chord
+  capture, conflict validation and per-action reset, synced with `config.toml`.
+- Themes: own TOML format, 39 human-labelled tokens with quick color picker,
+  16-color ANSI palette, `mode = dark|light|auto` with dark/light presets, OS
+  appearance hot re-evaluation and deterministic dark fallback; inline contrast
+  for text, indicators and ANSI.
+- Microinteraction: tooltips after 300 ms (disabled with reduced motion), full
+  hover/pressed/focused/disabled states, focus rings on bars/sidebar/overlays and
+  sanitized truncation tooltips.
+- Session: welcome/first-run overlay with actions, recents, cheatsheet and SSH
+  helper guidance; window position/size restore; reopen closed tab/workspace;
+  visual layout manager; detached sessions over daemon IPC with explicit
+  interactive `corvnox-session attach --follow --input`.
+- Platform: fullscreen/zen mode, native decorations on Linux, safe Windows/macOS
+  host adapters (titlebar theme, DPI, Segoe/SF fonts, Cmd), DPI 100-200% matrix,
+  high-contrast signal, host a11y bridge contract with safe fallback.
 - Command palette and shortcuts, notices, bounded scrollback export.
 
 ## Configuration and state
@@ -129,12 +168,20 @@ terminal_tab_height = 32  # per-workspace terminal tab strip
 border_width = 1
 divider_width = 4
 density = "comfortable"   # comfortable | compact
+pane_islands = true        # rounded floating pane islands (false = flat panes)
+pane_gap = 8               # gap between islands in logical px
+pane_radius = 12           # island corner radius in logical px
 [layout]
 max_panes = 32
 min_pane_px = 80
 divider_hit_px = 6
 [theme]
-preset = "berlin"      # berlin | london | dracula | solarized-dark | nord | paper
+preset = "berlin"      # graphite-slate + soft blue accent (default)
+# mode = "auto"        # dark | light | auto (auto follows OS appearance)
+# light_preset = "paper"
+# dark_preset = "berlin"
+# [theme.ansi]         # optional 0..15 ANSI overrides
+# 1 = "#cc5555"
 # border = "#333333"   # optional token overrides
 opacity = 1.0
 radius = 8
@@ -145,10 +192,26 @@ high_contrast = false
 [ssh]
 enabled = true
 require_confirmation = true
+[files]
+show_hidden = false
+max_depth = 16
+max_entries = 2000
+preview_max_bytes = 65536
+preview_max_lines = 400
 [shortcuts]
 new_workspace = "Ctrl+Shift+N"
 new_tab = "Ctrl+Shift+T"
 palette = "Ctrl+Shift+P"
+quick_open = "Ctrl+P"
+launcher = "Ctrl+Shift+A"
+files = "Ctrl+Shift+O"
+search = "Ctrl+Shift+F"
+copy_selection = "Ctrl+Shift+C"
+copy_mode = "Ctrl+Shift+Space"
+settings = "Ctrl+Shift+,"
+welcome = "F1"
+fullscreen = "F11"
+zen = "Ctrl+Shift+Z"
 paste_clipboard = "Ctrl+Shift+V"
 # empty string disables a binding; chords are validated for conflicts
 [cursor]
@@ -168,11 +231,15 @@ args = ["-l"]
 
 `Ctrl+Shift+N` new workspace · `Ctrl+Alt+Tab` / `Ctrl+Alt+Shift+Tab` cycle
 workspaces · `Ctrl+Shift+T` new terminal tab · `Ctrl+Shift+W` close terminal
-tab · `Ctrl+Shift+D` split right ·
-`Ctrl+Shift+E` split down · `Ctrl+Shift+X` close pane · `Ctrl+Shift+B` sidebar ·
-`Ctrl+Shift+R` theme panel · `Ctrl+Shift+P` command palette · `Ctrl+Shift+V`
-paste clipboard (confirmation) · `Ctrl+Tab` / `Ctrl+Shift+Tab` tab cycle ·
-`Ctrl+Shift+[` / `]` pane cycle · `F2` rename tab · `F6` zoom pane · `Ctrl+Shift+Q` quit.
+tab · `Ctrl+Shift+D` split right · `Ctrl+Shift+E` split down · `Ctrl+Shift+X`
+close pane · `Ctrl+Shift+B` sidebar · `Ctrl+Shift+R` theme panel ·
+`Ctrl+Shift+P` command palette · `Ctrl+P` quick-open · `Ctrl+Shift+A` launcher ·
+`Ctrl+Shift+O` workspace files · `Ctrl+Shift+F` scrollback search ·
+`Ctrl+Shift+C` copy selection · `Ctrl+Shift+Space` copy mode ·
+`Ctrl+Shift+,` settings · `F1` welcome · `F11` fullscreen · `Ctrl+Shift+Z` zen ·
+`Ctrl+Shift+V` paste clipboard (confirmation) · `Ctrl+Tab` / `Ctrl+Shift+Tab`
+tab cycle · `Ctrl+Shift+[` / `]` pane cycle · `F2` rename tab · `F6` zoom pane ·
+`Ctrl+Shift+Q` quit. Every chord is editable in the keymap editor or config.toml.
 
 ## Build, test and smoke
 
@@ -190,7 +257,9 @@ Corvnox panes, paints the chrome canvas and terminal surfaces, and fails if
 sidebar, workspaces, terminal tabs, dividers, pane borders or surfaces are not
 painted.
 
-Tests cover split/geometry/drag clamps, sidebar/config/state security, theme
+Tests cover fuzzy/quick-open, text selection/search/copy mode, file tree/preview
+security, picker fakes, settings/keymap, ANSI/auto themes, tooltips/focus,
+welcome/layouts/reopen/detached daemon, DPI matrix, a11y bridge, plus split/geometry/drag clamps, sidebar/config/state security, theme
 resolution/exchange/contrast, i18n catalog parity and no hardcoded UI literals,
 platform material matrix, overflow/scroll, a11y roles/targets, keyboard-only
 flows, theme panel import/export, saved layouts, clipboard paste, SSH profile
@@ -207,9 +276,15 @@ entry and icon. Install the release binary as `corvus` on `PATH`.
 - Linux is the implemented host; Windows/macOS hosts reuse the same model,
   tokens and paint with mockable platform path/modifier/material contracts and
   safe solid fallbacks (native Mica/Acrylic/vibrancy FFI stays host-side).
-- Tab detach currently persists state and closes the tab; full daemon-backed
-  live mirror reattach is a next step (the session daemon IPC roundtrip is
-  covered by tests).
+- Tab detach persists state and closes the tab; detached daemon sessions are
+  listed over IPC and reattached explicitly via
+  `corvnox-session attach --follow --input` (no auto-reattach; clear degradation
+  when the daemon is absent).
+- Native OS CSD/materials, AT-SPI/UIA/NSAccessibility FFI and third-party theme
+  importers remain documented host-side seams with safe solid/titlebar/a11y
+  fallbacks (no new dependencies in UI 3)
+- File preview renders bounded UTF-8 text or binary metadata; image preview and
+  PDF/office editors are intentionally outside UI 3.
 - No password/key storage, host-key auto-accept or askpass helper.
 - Optional background image is not shipped; solid/gradient backgrounds remain
   token-driven with reduced-transparency fallback.

@@ -92,5 +92,6 @@ impl ThemeConfig {
         self.success = None;
         self.scrim = None;
         self.shadow = None;
+        self.ansi.clear();
     }
 }

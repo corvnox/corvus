@@ -13,6 +13,7 @@ impl CorvusApp {
     pub fn build_chrome_model(&self, width: u32, height: u32) -> ChromeModel {
         let regions = self.regions(width, height);
         let layout = self.active_split_layout(regions.panes);
+        let text = super::text::text_overlay(self, &layout);
         let panes = super::panes::build_panes(self, &layout);
         let active = self.workspace.active();
         let mut hover = self.hover;
@@ -62,6 +63,31 @@ impl CorvusApp {
             drag: super::overlay::drag_overlay(self),
             workspace_scroll: self.scroll.workspace,
             tab_scroll: self.scroll.tab,
+            text,
+            files: super::files::files_view(self),
+            settings: super::settings::settings_view(self),
+            focus_area: effective_focus(self),
+            tooltip: super::tooltip::tooltip_view(self),
+            welcome: super::welcome::welcome_view(self),
+            layouts: super::layouts::layouts_view(self),
+            detached: super::detached::detached_view(self),
+            zen: self.zen,
         }
+    }
+}
+
+fn effective_focus(app: &CorvusApp) -> crate::app::state::FocusArea {
+    use crate::app::state::FocusArea;
+    let overlay = app.modal.is_some()
+        || app.palette.is_some()
+        || app.files.is_some()
+        || app.settings.is_some()
+        || app.context.is_some();
+    if overlay && !app.smoke {
+        FocusArea::Overlay
+    } else if app.sidebar.keyboard_focused {
+        FocusArea::Sidebar
+    } else {
+        app.focus_area
     }
 }

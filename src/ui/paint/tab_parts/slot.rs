@@ -29,7 +29,7 @@ pub(crate) fn paint_tab(
     close_hovered: bool,
     hover_phase: f32,
 ) -> TabHit {
-    let radius = (theme.radius.min(8) as f32 * scale).max(2.0);
+    let radius = (theme.radius.min(10) as f32 * scale).max(5.0);
     let inner = Rect::new(
         rect.x + 2,
         rect.y,

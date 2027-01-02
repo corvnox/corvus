@@ -2,11 +2,10 @@
 
 //! Frame rendering: chrome paint, terminal surfaces, smoke verification and present.
 
+use super::state::Application;
 use crate::app::smoke::verify_painted;
 use crate::error::CorvusError;
 use crate::ui::paint::{Painted, paint};
-
-use super::state::Application;
 
 impl Application {
     pub(super) fn render(&mut self) -> Result<(), CorvusError> {
@@ -45,6 +44,12 @@ impl Application {
         let opacity = crate::platform::effective_opacity(app.theme);
         gpu.set_background_opacity(opacity);
         gpu.set_opacity(opacity);
+        super::super::native::sync_fullscreen(&window, app);
+        let light = window::ui::Color::from_rgb(app.theme.background).is_light();
+        super::super::native::sync_theme(&window, light, &mut self.theme_is_light);
+        if app.frames.is_multiple_of(30) {
+            let _ = app.publish_accessibility(&mut self.a11y);
+        }
         let views = app.build_views(size.width, size.height);
         gpu.present_views(&views)
             .map_err(|error| CorvusError::Render(error.to_string()))?;
@@ -53,7 +58,7 @@ impl Application {
         if app.smoke && app.frames >= 2 && !app.smoke_reported {
             if let Some(report) = app.last_smoke {
                 println!(
-                    "CORVUS_SMOKE_OK frames={} workspaces={} tabs={} panes={} surfaces={} sidebar_px={} tab_px={} term_tab_px={} divider_px={} sidebar_ws={} sidebar_terms={} drop_px={}",
+                    "CORVUS_SMOKE_OK frames={} workspaces={} tabs={} panes={} surfaces={} sidebar_px={} tab_px={} term_tab_px={} divider_px={} sidebar_ws={} sidebar_terms={} drop_px={} text_px={} palette_px={} files_px={} settings_px={} focus_px={} tooltip_px={} welcome_px={} layouts_px={}",
                     app.frames,
                     report.workspaces,
                     report.tabs,
@@ -65,7 +70,15 @@ impl Application {
                     report.divider_pixels,
                     report.sidebar_workspaces,
                     report.sidebar_terminals,
-                    report.drop_pixels
+                    report.drop_pixels,
+                    report.text_pixels,
+                    report.palette_pixels,
+                    report.files_pixels,
+                    report.settings_pixels,
+                    report.focus_pixels,
+                    report.tooltip_pixels,
+                    report.welcome_pixels,
+                    report.layouts_pixels
                 );
             }
             app.smoke_reported = true;

@@ -36,7 +36,7 @@ pub(super) fn surface(
             canvas,
             inner,
             palette.tab_active_bg,
-            Color::TRANSPARENT,
+            palette.border.mix(palette.background, 30),
             radius,
         );
         return;

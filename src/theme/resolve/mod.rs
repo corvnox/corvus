@@ -6,4 +6,5 @@ mod accessors;
 mod builder;
 mod model;
 
+pub use builder::effective_preset;
 pub use model::ResolvedTheme;

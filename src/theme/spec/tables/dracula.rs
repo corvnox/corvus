@@ -3,6 +3,7 @@
 //! Dracula preset token values.
 
 use super::super::model::ThemeSpec;
+use super::ansi::DARK_ANSI;
 
 pub(crate) const DRACULA: ThemeSpec = ThemeSpec {
     background: "#282a36",
@@ -44,4 +45,5 @@ pub(crate) const DRACULA: ThemeSpec = ThemeSpec {
     success: "#50fa7b",
     scrim: "#000000",
     shadow: "#000000",
+    ansi: &DARK_ANSI,
 };

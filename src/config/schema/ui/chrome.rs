@@ -24,18 +24,27 @@ pub struct UiConfig {
     pub show_sidebar: bool,
     /// Sidebar/tree row density.
     pub density: Density,
+    /// Rounded floating pane islands with gaps (default true).
+    pub pane_islands: bool,
+    /// Gap between pane islands in logical pixels.
+    pub pane_gap: u32,
+    /// Pane island corner radius in logical pixels.
+    pub pane_radius: u32,
 }
 
 impl Default for UiConfig {
     fn default() -> Self {
         Self {
-            sidebar_width: 240,
-            tab_bar_height: 38,
-            terminal_tab_height: 32,
+            sidebar_width: 224,
+            tab_bar_height: 36,
+            terminal_tab_height: 30,
             border_width: 1,
             divider_width: 4,
             show_sidebar: true,
             density: Density::Comfortable,
+            pane_islands: true,
+            pane_gap: 8,
+            pane_radius: 12,
         }
     }
 }

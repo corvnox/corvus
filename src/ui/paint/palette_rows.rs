@@ -1,15 +1,16 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-//! Command palette result rows with scroll window and selection display.
+//! Command palette result rows mirroring window's centered selection window.
 
 use window::ui::Canvas;
 
 use crate::geometry::Rect;
 use crate::ui::fonts::UiFonts;
 use crate::ui::hit::HitMap;
-use crate::ui::model::PaletteView;
+use crate::ui::model::{ChromeModel, PaletteView};
 use crate::ui::palette::Palette;
 
+use super::palette_layout::PaletteLayout;
 use super::palette_row::paint_row;
 
 #[allow(clippy::too_many_arguments)]
@@ -17,34 +18,72 @@ pub(super) fn paint(
     canvas: &mut Canvas,
     hit: &mut HitMap,
     view: &PaletteView,
-    rect: Rect,
-    mut row_y: i32,
-    row_h: u32,
-    pad: i32,
+    layer: &PaletteLayout,
     palette: &Palette,
     fonts: &mut UiFonts,
-    scale: f32,
+    model: &ChromeModel,
+    s: f32,
 ) {
-    let visible = 8usize;
-    let offset = view.selected.saturating_sub(visible.saturating_sub(1));
-    hit.palette_offset = offset;
-    for (slot, item) in view.items.iter().enumerate().skip(offset).take(visible) {
-        let row = Rect::new(
-            rect.x + pad,
-            row_y,
-            rect.width.saturating_sub(pad as u32 * 2),
-            row_h,
-        );
-        let painted = paint_row(
-            canvas,
-            item,
-            row,
-            slot == view.selected,
-            palette,
-            fonts,
-            scale,
-        );
-        hit.palette_rows.push(painted);
-        row_y += row_h as i32;
+    let qpad = (12.0 * s).round().max(6.0) as i32;
+    if view.items.is_empty() {
+        controls_no_results(canvas, view, layer, palette, fonts);
+        return;
     }
+    let max_rows =
+        ((layer.panel.height as i32 - layer.pad * 2 - layer.search.height as i32 - layer.pad)
+            / layer.row_h.max(1))
+        .max(1) as usize;
+    let total = view.items.len();
+    let visible = total.min(max_rows);
+    let selected = view.selected.min(total - 1);
+    let start = if total <= visible {
+        0
+    } else {
+        selected.saturating_sub(visible / 2).min(total - visible)
+    };
+    hit.palette_offset = start;
+    for slot in 0..visible {
+        let index = start + slot;
+        let Some(item) = view.items.get(index) else {
+            break;
+        };
+        let row_y = layer.rows_y + layer.row_h * slot as i32;
+        let row = Rect::new(
+            layer.inner_x - 2,
+            row_y + 2,
+            layer.inner_w + 4,
+            (layer.row_h - 4).max(1) as u32,
+        );
+        paint_row(canvas, item, row, index == selected, palette, fonts, s);
+        hit.palette_rows.push(Rect::new(
+            layer.inner_x,
+            row_y,
+            layer.inner_w,
+            layer.row_h as u32,
+        ));
+    }
+    let _ = (qpad, model);
+}
+
+fn controls_no_results(
+    canvas: &mut Canvas,
+    view: &PaletteView,
+    layer: &PaletteLayout,
+    palette: &Palette,
+    fonts: &mut UiFonts,
+) {
+    let label = if view.no_results.is_empty() {
+        &view.placeholder
+    } else {
+        &view.no_results
+    };
+    super::controls::label(
+        canvas,
+        &mut fonts.body,
+        label,
+        layer.inner_x + 12,
+        layer.rows_y + layer.row_h / 2,
+        palette.muted,
+        layer.inner_w.saturating_sub(12),
+    );
 }

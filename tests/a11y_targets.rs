@@ -27,7 +27,7 @@ fn interactive_targets_meet_minimum_size() {
         app.hit.sidebar_new_workspace,
         app.hit.sidebar_new_terminal,
         app.hit.sidebar_toggle_all,
-        app.hit.search,
+        app.hit.quick_open_button,
     ] {
         let rect = hit.expect("control hit");
         assert!(rect.width >= min || rect.height >= min);

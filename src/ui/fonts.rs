@@ -12,6 +12,8 @@ pub struct UiFonts {
     pub body: UiFont,
     /// Small labels and status text.
     pub small: UiFont,
+    /// Monospace font for file previews and paths.
+    pub mono: UiFont,
 }
 
 impl UiFonts {
@@ -19,9 +21,10 @@ impl UiFonts {
     #[must_use]
     pub fn new(scale: f64) -> Self {
         Self {
-            title: UiFont::system(13.0, scale),
-            body: UiFont::system(12.5, scale),
-            small: UiFont::system(10.5, scale),
+            title: UiFont::system(12.5, scale),
+            body: UiFont::system(12.0, scale),
+            small: UiFont::system(10.0, scale),
+            mono: UiFont::monospace(11.5, scale),
         }
     }
 }

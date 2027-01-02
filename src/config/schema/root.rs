@@ -7,7 +7,9 @@ use serde::{Deserialize, Serialize};
 use crate::i18n::LanguageSetting;
 use crate::model::profile::ShellProfile;
 
-use super::features::{CursorConfig, MotionConfig, ProfileConfig, ShortcutsConfig, SshConfig};
+use super::features::{
+    CursorConfig, FilesConfig, MotionConfig, ProfileConfig, ShortcutsConfig, SshConfig,
+};
 use super::theme::ThemeConfig;
 use super::ui::{FontConfig, LayoutConfig, RestoreConfig, UiConfig};
 
@@ -40,6 +42,8 @@ pub struct CorvusConfig {
     pub motion: MotionConfig,
     /// Configurable shortcut chords.
     pub shortcuts: ShortcutsConfig,
+    /// File tree, preview and workspace indexing limits.
+    pub files: FilesConfig,
     /// Local shell/profile launchers.
     #[serde(default)]
     pub profiles: Vec<ProfileConfig>,
@@ -59,6 +63,7 @@ impl Default for CorvusConfig {
             cursor: CursorConfig::default(),
             motion: MotionConfig::default(),
             shortcuts: ShortcutsConfig::default(),
+            files: FilesConfig::default(),
             profiles: Vec::new(),
         }
     }

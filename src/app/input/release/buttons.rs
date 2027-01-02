@@ -27,6 +27,12 @@ pub fn on_mouse_release(
         if super::click::finish(app) {
             return;
         }
+        if app.scrollbar_release() {
+            return;
+        }
+        if app.finish_selection() {
+            return;
+        }
     }
     let xi = x as i32;
     let yi = y as i32;

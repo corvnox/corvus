@@ -4,3 +4,4 @@
 
 mod assemble;
 mod new;
+mod seed;

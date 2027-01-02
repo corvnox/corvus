@@ -8,7 +8,8 @@ pub mod theme;
 mod ui;
 
 pub use features::{
-    CursorConfig, CursorShape, CursorStyle, MotionConfig, ProfileConfig, ShortcutsConfig, SshConfig,
+    CursorConfig, CursorShape, CursorStyle, FilesConfig, MotionConfig, ProfileConfig,
+    ShortcutsConfig, SshConfig,
 };
 pub use root::{CONFIG_SCHEMA, CorvusConfig};
 pub use theme::{TOKEN_NAMES, ThemeConfig, set_token, token_value};

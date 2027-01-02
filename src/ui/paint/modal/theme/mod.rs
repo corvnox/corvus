@@ -3,11 +3,14 @@
 //! Corvus theme panel modal painting.
 
 mod actions;
+mod ansi;
 mod footer;
 mod frame;
 mod numeric;
+mod options;
 mod presets;
 mod preview;
+mod preview_colors;
 mod preview_mock;
 mod token_row;
 mod tokens;

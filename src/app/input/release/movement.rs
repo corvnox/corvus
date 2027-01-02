@@ -10,12 +10,20 @@ use super::super::press::pane_inner_rect;
 /// Handles pointer motion, updating divider drag ratios or terminal mouse motion.
 pub fn on_mouse_move(app: &mut CorvusApp, x: f64, y: f64) {
     app.pointer = (x, y);
+    if app.text.scrollbar.is_some() {
+        app.scrollbar_drag(x, y);
+        return;
+    }
+    if let Some(pane) = app.text.selecting {
+        app.update_selection(pane, x, y);
+        return;
+    }
     if let Some(drag) = app.drag {
         match drag {
             DragState::Divider { split, area, axis } => {
                 let scale = app.scale as f32;
                 let min_px = (scale * app.config.layout.min_pane_px as f32).round() as u32;
-                let ratio = ratio_for_pointer(area, axis, app.divider_px(), (x, y), min_px);
+                let ratio = ratio_for_pointer(area, axis, app.split_gap_px(), (x, y), min_px);
                 if let Some(tab_id) = app.workspace.active_tab_id()
                     && let Some(tab) = app.workspace.tab_mut(tab_id)
                 {
@@ -52,6 +60,16 @@ pub fn on_mouse_move(app: &mut CorvusApp, x: f64, y: f64) {
     }
     let overlay = app.modal.is_some() || app.palette.is_some();
     super::hover::update(app, xi, yi, overlay);
+    if app.palette.is_some() {
+        if let Some(index) = app.hit.palette_at(xi, yi)
+            && let Some(state) = app.palette.as_mut()
+            && state.selected != index
+        {
+            state.selected = index;
+            app.dirty = true;
+        }
+        return;
+    }
     if overlay {
         return;
     }

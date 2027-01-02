@@ -29,6 +29,11 @@ pub fn on_mouse_press(
             return;
         }
         app.palette = None;
+        if let Some(pane) = pane_at(app, xi, yi)
+            && let Some(tab) = app.workspace.tab_of_pane(pane)
+        {
+            app.focus_pane(tab, pane);
+        }
         app.open_context_at(xi, yi);
         return;
     }
@@ -42,13 +47,26 @@ pub fn on_mouse_press(
         return;
     }
     if handle_chrome_press(app, xi, yi) {
+        app.clear_all_selections();
         return;
     }
     if let Some(pane) = pane_at(app, xi, yi) {
         app.sidebar.keyboard_focused = false;
+        if app.active_text_pane() != Some(pane) {
+            app.clear_all_selections();
+        }
         if let Some(tab) = app.workspace.tab_of_pane(pane) {
             app.focus_pane(tab, pane);
         }
-        send_terminal_mouse(app, pane, winit::event::ElementState::Pressed, button, mods);
+        if app.scrollbar_press(pane, x, y) {
+            return;
+        }
+        let consumed =
+            send_terminal_mouse(app, pane, winit::event::ElementState::Pressed, button, mods);
+        if !consumed {
+            app.begin_selection(pane, x, y);
+        }
+    } else {
+        app.clear_all_selections();
     }
 }

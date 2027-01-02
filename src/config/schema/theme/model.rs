@@ -4,7 +4,7 @@
 
 use serde::{Deserialize, Serialize};
 
-use crate::theme::{BackgroundMode, ThemePreset};
+use crate::theme::{BackgroundMode, ThemeMode, ThemePreset};
 
 /// Theme selection, optional color overrides and visual options.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -12,6 +12,11 @@ use crate::theme::{BackgroundMode, ThemePreset};
 #[allow(missing_docs)]
 pub struct ThemeConfig {
     pub preset: ThemePreset,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub mode: Option<ThemeMode>,
+    pub light_preset: ThemePreset,
+    pub dark_preset: ThemePreset,
+    pub ansi: std::collections::BTreeMap<String, String>,
     pub background: Option<String>,
     pub ui_background: Option<String>,
     pub pane_bg: Option<String>,

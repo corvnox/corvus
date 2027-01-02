@@ -29,7 +29,7 @@ pub(crate) fn paint(
     close_hovered: bool,
     hover_phase: f32,
 ) -> WorkspaceHit {
-    let radius = (theme.radius.min(8) as f32 * scale).max(4.0);
+    let radius = (theme.radius.min(10) as f32 * scale).max(6.0);
     let accent = item
         .accent
         .as_deref()
@@ -37,10 +37,10 @@ pub(crate) fn paint(
         .map(|rgb| Color::rgb(rgb[0], rgb[1], rgb[2]))
         .unwrap_or(palette.workspace_dot);
     let inner = Rect::new(
-        rect.x + 2,
-        rect.y + 3,
-        rect.width.saturating_sub(4),
-        rect.height.saturating_sub(6),
+        rect.x + 3,
+        rect.y + 4,
+        rect.width.saturating_sub(6),
+        rect.height.saturating_sub(8),
     );
     if item.active {
         indicator::paint_selected(canvas, inner, accent, palette, scale, radius);

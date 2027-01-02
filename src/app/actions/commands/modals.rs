@@ -11,6 +11,9 @@ use crate::i18n::keys;
 pub(super) fn open_theme_modal(app: &mut CorvusApp) {
     app.context = None;
     app.palette = None;
+    app.welcome = None;
+    app.layouts_panel = None;
+    app.detached = None;
     app.modal = Some(theme_modal(&app.config.theme));
     app.begin_overlay_motion();
     app.dirty = true;
@@ -20,6 +23,9 @@ pub(super) fn open_theme_modal(app: &mut CorvusApp) {
 pub(super) fn open_palette(app: &mut CorvusApp) {
     app.context = None;
     app.modal = None;
+    app.welcome = None;
+    app.layouts_panel = None;
+    app.detached = None;
     app.palette = Some(PaletteState::new());
     app.begin_overlay_motion();
     app.dirty = true;

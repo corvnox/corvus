@@ -20,6 +20,15 @@ pub fn smoke_app_painted(tag: &str) -> (Sandbox, CorvusApp) {
         ..AppOptions::default()
     })
     .expect("app");
+    app.palette = None;
+    app.files = None;
+    app.settings = None;
+    app.welcome = None;
+    app.layouts_panel = None;
+    app.detached = None;
+    app.hover = Default::default();
+    app.anim.hover_started = std::time::Instant::now();
+    app.clear_text_overlays();
     app.size = (1280, 800);
     paint_hit(&mut app);
     (sandbox, app)

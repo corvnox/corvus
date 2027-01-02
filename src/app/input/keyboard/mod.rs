@@ -6,6 +6,7 @@ mod context;
 mod ime;
 mod inline;
 mod key;
+mod key_escape;
 mod local;
 mod modal;
 mod palette;

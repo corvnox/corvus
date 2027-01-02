@@ -3,8 +3,7 @@
 //! Window region, split layout and pane grid geometry for the app.
 
 use crate::geometry::Rect;
-use crate::model::split::{PaneSlot, SplitLayout, layout_tree};
-use crate::ui::layout::{Regions, compute_regions};
+use crate::ui::layout::{Regions, compute_regions, zen_regions};
 
 use super::state::CorvusApp;
 
@@ -12,6 +11,9 @@ impl CorvusApp {
     /// Top-level chrome regions for the window size.
     #[must_use]
     pub fn regions(&self, width: u32, height: u32) -> Regions {
+        if self.zen {
+            return zen_regions(width, height);
+        }
         let mut ui = self.config.ui.clone();
         ui.sidebar_width = self.sidebar.sidebar_width;
         compute_regions(width, height, self.scale as f32, &ui, self.sidebar.visible)
@@ -31,31 +33,6 @@ impl CorvusApp {
         (self.config.ui.divider_width as f32 * self.scale as f32)
             .round()
             .max(1.0) as u32
-    }
-
-    /// Computes the active tab's split layout (zoom shows only the active pane).
-    #[must_use]
-    pub fn active_split_layout(&self, area: Rect) -> SplitLayout {
-        let Some(tab) = self.workspace.active() else {
-            return SplitLayout::default();
-        };
-        if tab.zoomed {
-            return SplitLayout {
-                slots: vec![PaneSlot {
-                    pane: tab.active_pane,
-                    rect: area,
-                }],
-                dividers: Vec::new(),
-            };
-        }
-        layout_tree(&tab.tree, area, self.divider_px())
-    }
-
-    /// Inner rectangle of a pane slot (border inset).
-    #[must_use]
-    pub fn pane_inner(&self, rect: Rect) -> Rect {
-        let border = self.border_px();
-        if border > 0 { rect.inset(border) } else { rect }
     }
 
     /// Grid columns/rows that fit inside `inner` with current cell metrics.

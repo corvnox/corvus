@@ -47,7 +47,7 @@ pub(super) fn paint_toggle(
     } else {
         palette.muted
     };
-    icons::collapse(canvas, rect, color, s);
+    icons::menu(canvas, rect, color, s);
 }
 
 pub(super) fn paint_plus(

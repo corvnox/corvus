@@ -37,6 +37,17 @@ pub fn shortcut_action(
         (&cfg.palette, CommandAction::OpenPalette),
         (&cfg.zoom, CommandAction::ToggleZoom),
         (&cfg.paste_clipboard, CommandAction::PasteClipboard),
+        (&cfg.copy_selection, CommandAction::CopySelection),
+        (&cfg.copy_mode, CommandAction::ToggleCopyMode),
+        (&cfg.search, CommandAction::SearchScrollback),
+        (&cfg.quick_open, CommandAction::OpenQuickOpen),
+        (&cfg.files, CommandAction::OpenFilesPanel),
+        (&cfg.launcher, CommandAction::OpenLauncher),
+        (&cfg.settings, CommandAction::OpenSettings),
+        (&cfg.keymap, CommandAction::OpenKeymap),
+        (&cfg.welcome, CommandAction::OpenWelcome),
+        (&cfg.fullscreen, CommandAction::ToggleFullscreen),
+        (&cfg.zen, CommandAction::ToggleZen),
         (&cfg.quit, CommandAction::Quit),
     ];
     table

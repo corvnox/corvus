@@ -6,3 +6,5 @@ mod check;
 mod profiles;
 mod theme;
 mod ui;
+
+mod files;

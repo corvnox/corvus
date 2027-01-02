@@ -5,7 +5,8 @@
 use super::super::super::options::AppOptions;
 use super::super::super::state::CorvusApp;
 use super::super::startup::open_folder;
-use super::assemble::{Seed, assemble};
+use super::assemble::assemble;
+use super::seed::Seed;
 use crate::i18n::LanguageSetting;
 use crate::model::sidebar::SidebarModel;
 use crate::ssh::SshStore;
@@ -60,6 +61,7 @@ impl CorvusApp {
             app.setup_smoke();
             return Ok(app);
         }
+        let had_state = app.state_path.exists();
         if app.config.restore.enabled {
             app.restore_state();
         }
@@ -70,6 +72,9 @@ impl CorvusApp {
             }
         }
         app.ensure_tab();
+        if !options.smoke && (!had_state || !app.welcome_seen) {
+            app.open_welcome();
+        }
         Ok(app)
     }
 }

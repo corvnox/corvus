@@ -2,6 +2,7 @@
 
 //! Built-in preset token tables.
 
+mod ansi;
 mod berlin;
 mod dracula;
 mod london;

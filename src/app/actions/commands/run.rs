@@ -47,6 +47,24 @@ impl CorvusApp {
             CommandAction::PreviousPane => self.cycle_pane(true),
             CommandAction::ExportScrollback => super::export::export_active_scrollback(self),
             CommandAction::PasteClipboard => self.paste_clipboard(),
+            CommandAction::CopySelection => self.copy_selection(),
+            CommandAction::ToggleCopyMode => self.toggle_copy_mode(),
+            CommandAction::SearchScrollback => self.open_search(),
+            CommandAction::OpenQuickOpen => self.open_quick_open(),
+            CommandAction::OpenFilesPanel => self.open_files_panel(),
+            CommandAction::OpenLauncher => self.open_launcher(),
+            CommandAction::OpenFolderPicker => self.request_folder_picker(),
+            CommandAction::OpenFilePicker => self.request_file_picker(),
+            CommandAction::OpenSettings => self.open_settings(),
+            CommandAction::OpenKeymap => self.open_keymap(),
+            CommandAction::OpenWelcome => self.open_welcome(),
+            CommandAction::ReopenClosed => {
+                let _ = self.reopen_closed();
+            }
+            CommandAction::ManageLayouts => self.open_layouts_panel(),
+            CommandAction::OpenDetachedSessions => self.open_detached_sessions(),
+            CommandAction::ToggleFullscreen => self.toggle_fullscreen(),
+            CommandAction::ToggleZen => self.toggle_zen(),
             CommandAction::Quit => {
                 self.should_exit = true;
                 self.persist();

@@ -77,20 +77,17 @@ pub fn modal_tab(app: &mut CorvusApp, backwards: bool) {
             }
         }
         Some(ModalState::Theme(state)) => {
-            let count = crate::config::TOKEN_NAMES.len() + crate::app::modal::NUMERIC_COUNT;
+            let count = crate::app::modal::TOTAL_FOCUS;
             let next = match state.focus {
-                None => {
-                    if backwards {
-                        count - 1
-                    } else {
-                        0
-                    }
-                }
+                None if backwards => count - 1,
+                None => 0,
                 Some(index) if backwards => (index + count - 1) % count,
                 Some(index) => (index + 1) % count,
             };
             state.focus = Some(next);
-            state.numeric_focus = next.checked_sub(crate::config::TOKEN_NAMES.len());
+            state.numeric_focus = (crate::app::modal::NUMERIC_START..crate::app::modal::ANSI_START)
+                .contains(&next)
+                .then(|| next - crate::app::modal::NUMERIC_START);
             state.error = None;
         }
         _ => {}

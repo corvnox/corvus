@@ -16,7 +16,11 @@ impl CorvusApp {
             let inner = self.pane_inner(slot.rect);
             let (cols, rows) = self.slot_grid(inner);
             if let Some(runtime) = self.runtimes.get_mut(&slot.pane) {
+                let changed = runtime.cols != cols.max(1) || runtime.rows != rows.max(1);
                 runtime.resize(cols, rows)?;
+                if changed && let Some(state) = self.text.panes.get_mut(&slot.pane) {
+                    state.search.invalidate();
+                }
             }
         }
         self.rendered_panes.clear();

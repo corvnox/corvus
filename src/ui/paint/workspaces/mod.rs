@@ -11,5 +11,7 @@ mod overflow;
 mod slot;
 mod slot_meta;
 mod ssh_button;
+mod toolbar;
+mod toolbar_search;
 
 pub(crate) use bar::paint;

@@ -21,6 +21,14 @@ pub enum ChromeButton {
     SidebarNewTerminal,
     /// Sidebar collapse/expand all action.
     SidebarToggleAll,
+    /// Top bar quick-open/palette button.
+    QuickOpen,
+    /// Top bar workspace files button.
+    Files,
+    /// Top bar settings button.
+    Settings,
+    /// Top bar welcome/help button.
+    Welcome,
 }
 
 /// Pointer hover state for workspace bar, tabs, dividers and buttons.

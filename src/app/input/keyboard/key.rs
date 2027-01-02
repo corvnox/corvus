@@ -2,10 +2,9 @@
 
 //! Main key event routing: modals, palette, search, shortcuts and PTY.
 
+use crate::app::state::CorvusApp;
 use winit::event::ElementState;
 use winit::keyboard::{Key, ModifiersState, NamedKey, PhysicalKey};
-
-use crate::app::state::CorvusApp;
 
 use super::shortcuts::{active_pane, pending_ssh_pane, shortcut_action};
 
@@ -25,14 +24,14 @@ pub fn on_key(
     }
     app.modifiers = mods;
     let escape = matches!(logical, Key::Named(NamedKey::Escape));
-    if escape && app.chrome_drag.is_some() && app.modal.is_none() && app.palette.is_none() {
-        app.chrome_drag = None;
-        app.pending_click = None;
-        app.dirty = true;
+    if super::key_escape::cancel_chrome_drag(app, logical) {
         return;
     }
     if app.modal.is_some() {
         super::modal::key(app, logical, text, mods, escape);
+        return;
+    }
+    if app.settings_key(logical, text, mods, escape) {
         return;
     }
     if app.palette.is_some() {
@@ -40,6 +39,18 @@ pub fn on_key(
         return;
     }
     if app.context.is_some() && super::context::key(app, logical, escape) {
+        return;
+    }
+    if app.files_key(logical, text, mods, escape) {
+        return;
+    }
+    if app.welcome_key(logical, escape) {
+        return;
+    }
+    if app.layouts_key(logical, text, escape) {
+        return;
+    }
+    if app.detached_key(logical, escape) {
         return;
     }
     if app.search_focused {
@@ -50,6 +61,12 @@ pub fn on_key(
         return;
     }
     if app.sidebar.keyboard_focused && super::sidebar::key(app, logical, mods, escape) {
+        return;
+    }
+    if app.copy_mode_key(logical) {
+        return;
+    }
+    if app.search_key(logical, text, mods, escape) {
         return;
     }
     if let Some(action) = shortcut_action(app, logical, mods) {
@@ -72,6 +89,10 @@ pub fn on_key(
             return;
         };
         if let Some(runtime) = app.runtimes.get_mut(&pane) {
+            if runtime.scroll_offset > 0 {
+                runtime.scroll_offset = 0;
+                runtime.surface_dirty = true;
+            }
             let _ = runtime.send_key(&event);
             app.dirty = true;
         }

@@ -6,6 +6,7 @@ use window::ui::Canvas;
 
 use crate::geometry::Rect;
 use crate::ui::fonts::UiFonts;
+use crate::ui::hit::HitMap;
 use crate::ui::model::ThemeView;
 use crate::ui::palette::Palette;
 
@@ -15,6 +16,7 @@ use crate::ui::paint::controls;
 #[allow(clippy::too_many_arguments)]
 pub(super) fn paint(
     canvas: &mut Canvas,
+    hit: &mut HitMap,
     view: &ThemeView,
     rect: Rect,
     pad: i32,
@@ -24,7 +26,7 @@ pub(super) fn paint(
     fonts: &mut UiFonts,
     scale: f32,
 ) -> i32 {
-    let height = (64.0 * scale).round().max(48.0) as u32;
+    let height = (112.0 * scale).round().max(88.0) as u32;
     let card = Rect::new(rect.x + pad, y, inner_w, height);
     controls::panel(
         canvas,
@@ -37,7 +39,7 @@ pub(super) fn paint(
     preview_mock::paint(canvas, card, mock_w, height, palette, scale);
     let lines_x = card.x + mock_w as i32 + 12;
     let line_w = (card.right() - lines_x - 10).max(1) as u32;
-    let mut line_y = card.y + (18.0 * scale) as i32;
+    let mut line_y = card.y + (12.0 * scale) as i32;
     for (label, _ratio, ok) in &view.contrast {
         let color = if *ok { palette.success } else { palette.danger };
         controls::label(
@@ -49,7 +51,7 @@ pub(super) fn paint(
             color,
             line_w,
         );
-        line_y += (16.0 * scale) as i32;
+        line_y += (12.0 * scale) as i32;
     }
     let summary = format!("{}  ·  {}", view.selected.label(), view.tokens.len());
     controls::label(
@@ -61,5 +63,6 @@ pub(super) fn paint(
         palette.muted,
         line_w,
     );
+    super::preview_colors::paint(canvas, hit, view, card, palette, scale);
     y + height as i32 + (6.0 * scale) as i32
 }

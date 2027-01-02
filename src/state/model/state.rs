@@ -48,6 +48,21 @@ pub struct PersistedState {
     /// Saved workspace layouts (bounded, validated).
     #[serde(default)]
     pub layouts: Vec<PersistedLayout>,
+    /// Recent palette action identifiers (bounded, no secrets).
+    #[serde(default)]
+    pub recent_actions: Vec<String>,
+    /// Persisted logical window x position (validated range).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub window_x: Option<i32>,
+    /// Persisted logical window y position (validated range).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub window_y: Option<i32>,
+    /// Optional default layout reference ("workspace:name").
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub default_layout: Option<String>,
+    /// Whether the UI 3 welcome/onboarding overlay was already shown.
+    #[serde(default)]
+    pub welcome_seen: bool,
 }
 
 impl Default for PersistedState {
@@ -66,6 +81,11 @@ impl Default for PersistedState {
             workspaces: Vec::new(),
             tabs: Vec::new(),
             layouts: Vec::new(),
+            recent_actions: Vec::new(),
+            window_x: None,
+            window_y: None,
+            default_layout: None,
+            welcome_seen: false,
         }
     }
 }

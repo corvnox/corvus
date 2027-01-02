@@ -79,6 +79,10 @@ fn button_at(app: &CorvusApp, x: i32, y: i32) -> Option<ChromeButton> {
             ChromeButton::SidebarNewTerminal,
         ),
         (app.hit.sidebar_toggle_all, ChromeButton::SidebarToggleAll),
+        (app.hit.quick_open_button, ChromeButton::QuickOpen),
+        (app.hit.files_button, ChromeButton::Files),
+        (app.hit.settings_button, ChromeButton::Settings),
+        (app.hit.welcome_button, ChromeButton::Welcome),
     ];
     pairs
         .into_iter()

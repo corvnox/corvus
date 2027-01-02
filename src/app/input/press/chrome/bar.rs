@@ -41,6 +41,22 @@ pub(super) fn press(app: &mut CorvusApp, xi: i32, yi: i32) -> bool {
         app.open_ssh();
         return true;
     }
+    if contains(app.hit.quick_open_button, xi, yi) {
+        app.open_quick_open();
+        return true;
+    }
+    if contains(app.hit.files_button, xi, yi) {
+        app.open_files_panel();
+        return true;
+    }
+    if contains(app.hit.settings_button, xi, yi) {
+        app.open_settings();
+        return true;
+    }
+    if contains(app.hit.welcome_button, xi, yi) {
+        app.open_welcome();
+        return true;
+    }
     for tab_hit in &app.hit.tabs {
         if tab_hit.close.is_some_and(|close| close.contains(xi, yi)) {
             let tab = tab_hit.tab;

@@ -5,7 +5,6 @@
 use super::dialog::{ConfirmView, PromptView};
 use crate::ssh::SshProfileView;
 use crate::theme::ThemePreset;
-
 /// Modal view variants.
 pub enum ModalView {
     /// SSH manager list/form/confirm.
@@ -80,6 +79,22 @@ pub struct ThemeView {
     pub scroll: i32,
     /// Inline contrast status lines (label, ratio, ok).
     pub contrast: Vec<(String, String, bool)>,
+    /// ANSI color label/value pairs.
+    pub ansi: Vec<(String, String)>,
+    /// Theme option label/value pairs.
+    pub options: Vec<(String, String)>,
+    /// Focused ANSI color index (0..16).
+    pub ansi_focus: Option<usize>,
+    /// Focused option index.
+    pub option_focus: Option<usize>,
+    /// ANSI section heading.
+    pub ansi_title: String,
+    /// Options section heading.
+    pub options_title: String,
+    /// Candidate hex colors for the visual selector.
+    pub palette_colors: Vec<String>,
+    /// Whether a token/ANSI field is focused for color picking.
+    pub palette_focus: bool,
     /// Sanitized error message.
     pub error: Option<String>,
 }

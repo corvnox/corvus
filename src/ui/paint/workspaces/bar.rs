@@ -11,7 +11,7 @@ use crate::ui::layout::Regions;
 use crate::ui::model::{ChromeButton, ChromeModel};
 use crate::ui::palette::Palette;
 
-use super::{bar_slots, buttons, ssh_button};
+use super::{bar_slots, buttons, ssh_button, toolbar};
 
 /// Paints the workspace bar and records workspace/button hit regions.
 pub(crate) fn paint(
@@ -28,7 +28,13 @@ pub(crate) fn paint(
     }
     let s = model.scale;
     super::super::surface::fill(canvas, bar, palette.workspace_bar_bg, palette);
-    canvas.fill_rect(bar.x, bar.bottom() - 1, bar.width as i32, 1, palette.border);
+    canvas.fill_rect(
+        bar.x,
+        bar.bottom() - 1,
+        bar.width as i32,
+        1,
+        palette.border.mix(palette.background, 45),
+    );
     let pad = (8.0 * s).round().max(4.0) as i32;
     let btn = bar
         .height
@@ -62,11 +68,23 @@ pub(crate) fn paint(
     );
     let plus_hover = model.hover.button == Some(ChromeButton::NewWorkspace);
     let plus_pressed = model.hover.pressed_button == Some(ChromeButton::NewWorkspace);
+    let mut left = plus.x;
     if plus.x >= toggle.right() + pad {
         buttons::paint_plus(canvas, palette, plus, s, plus_hover, plus_pressed);
         hit.new_workspace = Some(plus);
+        left = toolbar::paint(
+            canvas,
+            hit,
+            model,
+            palette,
+            fonts,
+            bar,
+            btn,
+            plus.x - pad,
+            s,
+        );
     }
     let start = toggle.right() + pad;
-    let end = plus.x - pad / 2;
+    let end = left - pad / 2;
     bar_slots::paint(canvas, hit, model, palette, fonts, bar, start, end);
 }

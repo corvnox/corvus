@@ -10,5 +10,6 @@ pub(super) fn item(label: &str, action: ContextAction, danger: bool) -> ContextM
         label: label.to_owned(),
         action,
         danger,
+        enabled: true,
     }
 }

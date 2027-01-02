@@ -21,13 +21,19 @@ pub(super) fn paint(canvas: &mut Canvas, palette: &Palette, rect: Rect, state: R
         None
     };
     if let Some(fill) = fill {
-        controls::panel(canvas, rect, fill, Color::TRANSPARENT, 6.0);
+        let border = if state.active {
+            palette.border.mix(palette.accent, 22)
+        } else {
+            Color::TRANSPARENT
+        };
+        controls::panel(canvas, rect, fill, border, 7.0);
         if state.active {
-            canvas.fill_rect(
-                rect.x,
-                rect.y + 5,
-                2,
-                rect.height.saturating_sub(10) as i32,
+            canvas.rounded_rect(
+                rect.x as f32 + 2.0,
+                rect.y as f32 + 6.0,
+                2.0,
+                rect.height.saturating_sub(12) as f32,
+                1.0,
                 palette.accent,
             );
         }

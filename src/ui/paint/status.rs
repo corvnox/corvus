@@ -25,7 +25,8 @@ pub(crate) fn paint(
         return;
     }
     super::surface::fill(canvas, bar, palette.chrome_bg, palette);
-    canvas.fill_rect(bar.x, bar.y, bar.width as i32, 1, palette.border);
+    let hairline = palette.border.mix(palette.background, 45);
+    canvas.fill_rect(bar.x, bar.y, bar.width as i32, 1, hairline);
     let pad = (10.0 * model.scale).round().max(4.0) as i32;
     let y_center = bar.y + (bar.height / 2) as i32;
     let workspace_title = model

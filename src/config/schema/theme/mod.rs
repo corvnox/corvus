@@ -2,6 +2,7 @@
 
 //! Theme config schema with optional token overrides.
 
+mod ansi;
 mod default;
 mod methods;
 mod model;

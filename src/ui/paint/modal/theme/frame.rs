@@ -59,9 +59,10 @@ pub(crate) fn paint(
     );
     super::super::close::paint(canvas, hit, close, palette, s);
     let mut y = rect.y + pad + (28.0 * s) as i32;
-    y = super::preview::paint(canvas, view, rect, pad, inner_w, y, palette, fonts, s);
+    y = super::preview::paint(canvas, hit, view, rect, pad, inner_w, y, palette, fonts, s);
     y = super::presets::paint(canvas, hit, view, rect, pad, inner_w, y, palette, fonts, s);
     y = super::numeric::paint(canvas, hit, view, rect, pad, inner_w, y, palette, fonts, s);
+    y = super::options::paint(canvas, hit, view, rect, pad, inner_w, y, palette, fonts, s);
     y = super::actions::paint(
         canvas, hit, rect, pad, inner_w, y, palette, fonts, s, model.lang,
     );

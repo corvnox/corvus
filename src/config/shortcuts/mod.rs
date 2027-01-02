@@ -6,4 +6,4 @@ mod keys;
 mod parse;
 mod validate;
 
-pub(crate) use validate::{matches, validate_shortcuts};
+pub(crate) use validate::{chord_from_key, matches, validate_shortcuts, validate_shortcuts_error};

@@ -16,6 +16,13 @@ pub(super) fn validate_theme(theme: &ThemeConfig) -> Result<(), ConfigError> {
             return Err(ConfigError::new(format!("theme.{name} must be #rrggbb")));
         }
     }
+    for (key, value) in &theme.ansi {
+        if key.parse::<usize>().map_or(true, |index| index >= 16) || !is_valid_hex(value) {
+            return Err(ConfigError::new(format!(
+                "theme.ansi.{key} must be a 0..15 index with #rrggbb"
+            )));
+        }
+    }
     if !theme.opacity.is_finite() || !(0.2..=1.0).contains(&theme.opacity) {
         return Err(ConfigError::new("theme.opacity must be in 0.2..=1.0"));
     }

@@ -3,7 +3,6 @@
 use super::frame_metrics::{content_height, paint_scrollbar};
 use super::headers;
 use super::rows::entry_row_height;
-use super::search::paint_search;
 use crate::geometry::Rect;
 use crate::model::sidebar::SidebarSection;
 use crate::ui::fonts::UiFonts;
@@ -32,7 +31,7 @@ pub(crate) fn paint(
         area.y,
         1,
         area.height as i32,
-        palette.border,
+        palette.border.mix(palette.background, 50),
     );
     let handle_w = (6.0 * s).round().max(4.0) as u32;
     let resize = Rect::new(
@@ -43,14 +42,13 @@ pub(crate) fn paint(
     );
     hit.sidebar_resize = Some(resize);
     let pad = (10.0 * s).round().max(4.0) as i32;
-    let search = paint_search(canvas, hit, model, palette, area, pad, s, fonts);
-    let top = search.bottom() + pad;
+    let top = area.y + pad;
     let bottom = area.bottom() - pad;
     let row_h = entry_row_height(s, model.ui.density);
     let header_h = if matches!(model.ui.density, crate::config::Density::Compact) {
-        (24.0 * s).round().max(20.0) as i32
+        (20.0 * s).round().max(18.0) as i32
     } else {
-        (28.0 * s).round().max(22.0) as i32
+        (24.0 * s).round().max(20.0) as i32
     };
     let gap = if matches!(model.ui.density, crate::config::Density::Compact) {
         4

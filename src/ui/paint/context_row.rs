@@ -21,7 +21,7 @@ pub(super) fn paint(
     fonts: &mut UiFonts,
     scale: f32,
 ) -> Rect {
-    if selected {
+    if selected && item.enabled {
         controls::panel(
             canvas,
             row,
@@ -37,13 +37,15 @@ pub(super) fn paint(
             palette.accent,
         );
     }
-    let color = if item.danger {
+    let color = if !item.enabled {
+        palette.disabled_fg
+    } else if item.danger {
         palette.danger
     } else {
         palette.fg
     };
     let center = row.y + row.height as i32 / 2;
-    let weight = if selected {
+    let weight = if selected && item.enabled {
         TextWeight::Strong
     } else {
         TextWeight::Regular

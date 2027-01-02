@@ -76,6 +76,15 @@ pub fn smoke_app_at(tag: &str, width: u32, height: u32) -> (Sandbox, corvus::app
         ..corvus::app::AppOptions::default()
     })
     .expect("app");
+    app.palette = None;
+    app.files = None;
+    app.settings = None;
+    app.welcome = None;
+    app.layouts_panel = None;
+    app.detached = None;
+    app.hover = Default::default();
+    app.anim.hover_started = std::time::Instant::now();
+    app.clear_text_overlays();
     paint_at(&mut app, width, height);
     (sandbox, app)
 }
