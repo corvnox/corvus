@@ -38,7 +38,7 @@ pub(super) const TABLE: &[(&str, &str)] = &[
     ("status.no_terminal", "sin terminal"),
     (
         "status.summary",
-        "Corvus  |  {ws} workspaces  |  {ws_title}  ·  {tabs} terminales  {panes} paneles  |  {tab_title}",
+        "{ws_title}  ·  {tab_title}  ·  {tabs} terminales  ·  {panes} paneles",
     ),
     ("status.ssh_fallback", "ssh del sistema"),
     ("status.zoom", "zoom"),

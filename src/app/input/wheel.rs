@@ -15,11 +15,28 @@ pub fn on_wheel(app: &mut CorvusApp, lines: i32) {
         }
         return;
     }
+    if app.welcome.is_some() {
+        app.welcome_move(-lines);
+        return;
+    }
+    if app.layouts_panel.is_some() {
+        app.layouts_move(-lines);
+        return;
+    }
+    if app.detached.is_some() {
+        app.detached_move(-lines);
+        return;
+    }
+    if app.settings.is_some() {
+        app.settings_scroll(-lines);
+        return;
+    }
+    if app.files.is_some() {
+        app.files_scroll(-lines);
+        return;
+    }
     if app.palette.is_some() {
-        if let Some(state) = app.palette.as_mut() {
-            state.move_selection(-lines, app.language);
-        }
-        app.dirty = true;
+        app.palette_move(-lines);
         return;
     }
     if app.context.is_some() {

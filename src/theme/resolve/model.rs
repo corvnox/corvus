@@ -49,6 +49,7 @@ pub struct ResolvedTheme {
     pub success: Rgb8,
     pub scrim: Rgb8,
     pub shadow: Rgb8,
+    pub ansi: [Rgb8; 16],
     pub opacity: f32,
     pub radius: u32,
     pub divider_visual_width: u32,

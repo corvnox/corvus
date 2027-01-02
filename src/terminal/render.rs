@@ -54,7 +54,7 @@ impl PaneRuntime {
         };
         let max_scroll = session.pane().terminal().screen().scrollback_len();
         let current = self.scroll_offset as i64;
-        let next = (current - i64::from(delta)).clamp(0, max_scroll as i64);
+        let next = (current + i64::from(delta)).clamp(0, max_scroll as i64);
         if next as usize != self.scroll_offset {
             self.scroll_offset = next as usize;
             self.surface_dirty = true;

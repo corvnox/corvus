@@ -5,36 +5,19 @@
 use std::collections::{BTreeMap, HashSet};
 use std::time::Instant;
 
-use crate::app::state::model::{AnimState, ScrollState};
-use crate::config::CorvusConfig;
-use crate::i18n::Language;
-use crate::model::sidebar::SidebarModel;
+use crate::app::state::model::{AnimState, FocusArea, ScrollState};
+use crate::app::text::TextState;
 use crate::model::workspace::Workspace;
-use crate::ssh::{SshCollection, SshStore};
-use crate::terminal::TerminalMetrics;
 use crate::theme::ResolvedTheme;
-use crate::ui::fonts::UiFonts;
 use crate::ui::hit::HitMap;
 
 use super::super::CorvusApp;
-
-/// Startup dependencies used to assemble app state.
-pub(super) struct Seed {
-    pub config: CorvusConfig,
-    pub config_path: std::path::PathBuf,
-    pub state_path: std::path::PathBuf,
-    pub language: Language,
-    pub metrics: TerminalMetrics,
-    pub fonts: UiFonts,
-    pub profiles: Vec<crate::model::profile::ShellProfile>,
-    pub ssh_store: SshStore,
-    pub ssh: SshCollection,
-    pub sidebar: SidebarModel,
-    pub smoke: bool,
-}
+use super::seed::Seed;
 
 pub(super) fn assemble(seed: Seed) -> CorvusApp {
     let now = Instant::now();
+    let appearance = crate::platform::detect_system_appearance();
+    let system_high_contrast = crate::platform::detect_high_contrast();
     let Seed {
         config,
         config_path,
@@ -49,7 +32,11 @@ pub(super) fn assemble(seed: Seed) -> CorvusApp {
         smoke,
     } = seed;
     CorvusApp {
-        theme: ResolvedTheme::resolve(&config.theme),
+        theme: ResolvedTheme::resolve_with_appearance(&config.theme, appearance),
+        appearance,
+        system_high_contrast,
+        fullscreen: false,
+        zen: false,
         language,
         config,
         config_path,
@@ -89,7 +76,20 @@ pub(super) fn assemble(seed: Seed) -> CorvusApp {
         size: (1280, 800),
         last_smoke: None,
         layouts: Vec::new(),
+        recent_actions: Vec::new(),
+        files: None,
+        file_index: None,
+        settings: None,
+        focus_area: FocusArea::Pane,
+        window_pos: None,
+        default_layout: None,
+        closed_items: Vec::new(),
+        welcome: None,
+        welcome_seen: false,
+        layouts_panel: None,
+        detached: None,
         anim: AnimState::new(now),
         scroll: ScrollState::default(),
+        text: TextState::default(),
     }
 }

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-//! Command palette keyboard navigation.
+//! Command palette and quick-open keyboard navigation.
 
 use winit::keyboard::{Key, NamedKey};
 
@@ -13,28 +13,11 @@ pub(super) fn key(app: &mut CorvusApp, logical: &Key, text: Option<&str>, escape
         return;
     }
     match logical {
-        Key::Named(NamedKey::Enter) => {
-            let action = app
-                .palette
-                .as_ref()
-                .and_then(|state| state.selected_action(app.language));
-            app.palette = None;
-            if let Some(action) = action {
-                app.run_command(action);
-            }
-        }
-        Key::Named(NamedKey::ArrowDown) => {
-            if let Some(state) = app.palette.as_mut() {
-                state.move_selection(1, app.language);
-            }
-            app.dirty = true;
-        }
-        Key::Named(NamedKey::ArrowUp) => {
-            if let Some(state) = app.palette.as_mut() {
-                state.move_selection(-1, app.language);
-            }
-            app.dirty = true;
-        }
+        Key::Named(NamedKey::Enter) => app.palette_execute_selected(),
+        Key::Named(NamedKey::ArrowDown) => app.palette_move(1),
+        Key::Named(NamedKey::ArrowUp) => app.palette_move(-1),
+        Key::Named(NamedKey::PageDown) => app.palette_move(8),
+        Key::Named(NamedKey::PageUp) => app.palette_move(-8),
         Key::Named(NamedKey::Backspace) => {
             if let Some(state) = app.palette.as_mut() {
                 state.backspace();

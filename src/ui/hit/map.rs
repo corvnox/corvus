@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 //! Hit regions recorded while painting a frame.
+#![allow(missing_docs)]
 
 use crate::geometry::Rect;
 use crate::model::ids::PaneId;
@@ -8,86 +9,66 @@ use crate::model::sidebar::{SidebarItem, SidebarSection};
 
 use super::types::{DividerHit, ModalHit, TabHit, WorkspaceHit};
 
-/// Regions recorded while painting a frame.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct HitMap {
-    /// Top workspace bar slots in order.
     pub workspaces: Vec<WorkspaceHit>,
-    /// Terminal tab strip slots in order.
     pub tabs: Vec<TabHit>,
-    /// New workspace button.
     pub new_workspace: Option<Rect>,
-    /// New tab button.
     pub new_tab: Option<Rect>,
-    /// Sidebar collapse/expand button.
     pub sidebar_toggle: Option<Rect>,
-    /// Manage SSH button.
     pub manage_ssh: Option<Rect>,
-    /// Sidebar search field.
     pub search: Option<Rect>,
-    /// Sidebar right border resize handle.
     pub sidebar_resize: Option<Rect>,
-    /// Sidebar quick action: new workspace.
     pub sidebar_new_workspace: Option<Rect>,
-    /// Sidebar quick action: new terminal.
     pub sidebar_new_terminal: Option<Rect>,
-    /// Sidebar quick action: collapse/expand all workspaces.
     pub sidebar_toggle_all: Option<Rect>,
-    /// Section headers.
+    pub quick_open_button: Option<Rect>,
+    pub files_button: Option<Rect>,
+    pub settings_button: Option<Rect>,
+    pub welcome_button: Option<Rect>,
     pub section_headers: Vec<(Rect, SidebarSection)>,
-    /// Sidebar item rows.
     pub sidebar_items: Vec<(Rect, SidebarItem)>,
-    /// Pane rectangles for focus/context.
     pub panes: Vec<(Rect, PaneId)>,
-    /// Divider drag regions.
     pub dividers: Vec<DividerHit>,
-    /// Modal control hits.
     pub modal: Vec<(Rect, ModalHit)>,
-    /// Palette result rows in visible order.
     pub palette_rows: Vec<Rect>,
-    /// First visible palette row index when scrolled.
     pub palette_offset: usize,
-    /// Open context menu visible rows in item order.
     pub context_rows: Vec<Rect>,
-    /// First visible context menu item index.
     pub context_offset: usize,
-    /// Sidebar maximum vertical scroll in physical pixels.
     pub sidebar_scroll_max: i32,
-    /// Workspace bar maximum horizontal scroll in physical pixels.
     pub workspace_scroll_max: i32,
-    /// Applied workspace bar horizontal scroll.
     pub workspace_scroll: i32,
-    /// Terminal tab strip maximum horizontal scroll in physical pixels.
     pub tab_scroll_max: i32,
-    /// Applied terminal tab strip horizontal scroll.
     pub tab_scroll: i32,
-}
-
-impl HitMap {
-    /// Finds a modal control at `(x, y)`.
-    #[must_use]
-    pub fn modal_at(&self, x: i32, y: i32) -> Option<&ModalHit> {
-        self.modal
-            .iter()
-            .find(|(rect, _)| rect.contains(x, y))
-            .map(|(_, hit)| hit)
-    }
-
-    /// Finds a palette row index at `(x, y)`.
-    #[must_use]
-    pub fn palette_at(&self, x: i32, y: i32) -> Option<usize> {
-        self.palette_rows
-            .iter()
-            .position(|rect| rect.contains(x, y))
-            .map(|index| index + self.palette_offset)
-    }
-
-    /// Finds a context menu item index at `(x, y)`.
-    #[must_use]
-    pub fn context_at(&self, x: i32, y: i32) -> Option<usize> {
-        self.context_rows
-            .iter()
-            .position(|rect| rect.contains(x, y))
-            .map(|index| index + self.context_offset)
-    }
+    pub welcome_panel: Option<Rect>,
+    pub welcome_close: Option<Rect>,
+    pub welcome_rows: Vec<Rect>,
+    pub welcome_offset: usize,
+    pub layouts_panel: Option<Rect>,
+    pub layouts_close: Option<Rect>,
+    pub layouts_rows: Vec<Rect>,
+    pub layouts_offset: usize,
+    pub layouts_edit: Option<Rect>,
+    pub detached_panel: Option<Rect>,
+    pub detached_close: Option<Rect>,
+    pub detached_rows: Vec<Rect>,
+    pub detached_offset: usize,
+    pub focus_ring: Option<Rect>,
+    pub tooltip: Option<Rect>,
+    pub settings_panel: Option<Rect>,
+    pub settings_close: Option<Rect>,
+    pub settings_save: Option<Rect>,
+    pub settings_revert: Option<Rect>,
+    pub settings_reset: Option<Rect>,
+    pub settings_tab_general: Option<Rect>,
+    pub settings_tab_keys: Option<Rect>,
+    pub settings_search: Option<Rect>,
+    pub settings_rows: Vec<Rect>,
+    pub settings_offset: usize,
+    pub file_panel: Option<Rect>,
+    pub file_close: Option<Rect>,
+    pub file_open_system: Option<Rect>,
+    pub file_insert: Option<Rect>,
+    pub file_rows: Vec<Rect>,
+    pub file_offset: usize,
 }

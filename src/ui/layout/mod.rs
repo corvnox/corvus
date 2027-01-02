@@ -4,4 +4,4 @@
 
 mod regions;
 
-pub use regions::{Regions, centered_modal, compute_regions};
+pub use regions::{Regions, centered_modal, compute_regions, zen_regions};

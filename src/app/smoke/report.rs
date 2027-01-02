@@ -29,6 +29,22 @@ pub struct SmokeReport {
     pub sidebar_terminals: usize,
     /// Painted drag/drop target overlay pixels.
     pub drop_pixels: usize,
+    /// Painted text overlay (selection/search) pixels inside panes.
+    pub text_pixels: usize,
+    /// Painted quick-open palette row pixels.
+    pub palette_pixels: usize,
+    /// Painted files panel row pixels.
+    pub files_pixels: usize,
+    /// Painted settings panel row pixels.
+    pub settings_pixels: usize,
+    /// Painted focus ring pixels.
+    pub focus_pixels: usize,
+    /// Painted tooltip pixels.
+    pub tooltip_pixels: usize,
+    /// Painted welcome overlay row pixels.
+    pub welcome_pixels: usize,
+    /// Painted layout manager row pixels.
+    pub layouts_pixels: usize,
 }
 
 /// Counts non-transparent pixels inside a rectangle.

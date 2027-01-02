@@ -27,6 +27,9 @@ pub const CTX_CHANGE_ACCENT: &str = "ctx.change_accent";
 pub const CTX_SAVE_LAYOUT: &str = "ctx.save_layout";
 pub const CTX_RESTORE_LAYOUT: &str = "ctx.restore_layout";
 pub const CTX_DELETE_LAYOUT: &str = "ctx.delete_layout";
+pub const CTX_COPY_SELECTION: &str = "ctx.copy_selection";
+pub const CTX_PASTE: &str = "ctx.paste";
+pub const CTX_ZOOM_PANE: &str = "ctx.zoom_pane";
 pub const PALETTE_PLACEHOLDER: &str = "palette.placeholder";
 pub const PALETTE_NO_RESULTS: &str = "palette.no_results";
 
@@ -57,6 +60,9 @@ pub const ALL: &[&str] = &[
     CTX_SAVE_LAYOUT,
     CTX_RESTORE_LAYOUT,
     CTX_DELETE_LAYOUT,
+    CTX_COPY_SELECTION,
+    CTX_PASTE,
+    CTX_ZOOM_PANE,
     PALETTE_PLACEHOLDER,
     PALETTE_NO_RESULTS,
 ];

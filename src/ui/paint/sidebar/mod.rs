@@ -13,6 +13,5 @@ mod hint;
 mod row_icon;
 mod row_surface;
 mod rows;
-mod search;
 
 pub(crate) use frame::paint;

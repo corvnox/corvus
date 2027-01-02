@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! Workspace lifecycle actions: new, close, focus, cycle, split, rename.
 use super::super::state::CorvusApp;
+use crate::app::state::FocusArea;
 use crate::i18n::keys;
 use crate::model::ids::WorkspaceId;
 impl CorvusApp {
@@ -22,6 +23,7 @@ impl CorvusApp {
     /// Focuses a workspace tab.
     pub fn focus_workspace(&mut self, workspace: WorkspaceId) {
         self.scroll.workspace = 0;
+        self.focus_area = FocusArea::Workspaces;
         if self.workspace.focus_space(workspace) {
             self.dirty = true;
             self.persist();
@@ -36,6 +38,9 @@ impl CorvusApp {
     }
     /// Closes a workspace and drops all of its pane runtimes.
     pub fn close_workspace(&mut self, workspace: WorkspaceId) {
+        if let Some(snapshot) = crate::state::snapshot_workspace(&self.workspace, workspace) {
+            self.push_closed(crate::app::reopen::ClosedItem::Workspace(snapshot));
+        }
         let panes: Vec<_> = self
             .workspace
             .space(workspace)

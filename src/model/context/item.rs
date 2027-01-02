@@ -16,6 +16,8 @@ pub struct ContextMenuItem {
     pub action: ContextAction,
     /// Whether the action is destructive/needs confirmation.
     pub danger: bool,
+    /// Whether the action can currently be invoked.
+    pub enabled: bool,
 }
 
 /// Open context menu position, target and item list.

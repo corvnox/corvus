@@ -10,7 +10,9 @@ use super::super::state::CorvusApp;
 pub(super) fn modal_view(app: &CorvusApp, modal: &ModalState) -> ModalView {
     match modal {
         ModalState::Ssh(state) => ModalView::Ssh(ssh_view(state, &app.ssh, app.language)),
-        ModalState::Theme(state) => ModalView::Theme(theme_view(state, app.language)),
+        ModalState::Theme(state) => {
+            ModalView::Theme(theme_view(state, app.language, app.appearance))
+        }
         ModalState::Confirm(state) => ModalView::Confirm(ConfirmView {
             title: state.title.clone(),
             body: state.body.clone(),

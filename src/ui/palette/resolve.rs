@@ -16,7 +16,7 @@ impl Palette {
             background,
             chrome_bg: color(theme.ui_background),
             sidebar_bg: color(theme.sidebar_bg),
-            pane_bg: color(theme.pane_bg),
+            pane_bg: color(theme.island_surface()),
             modal_bg: color(theme.modal_bg),
             popup_bg: color(theme.popup_bg),
             workspace_bar_bg: color(theme.workspace_bar_bg),

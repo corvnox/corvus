@@ -21,8 +21,8 @@ pub(super) struct RowVisual {
 /// Row height for one sidebar entry at `scale` and density.
 pub(super) fn entry_row_height(scale: f32, density: Density) -> u32 {
     let logical = match density {
-        Density::Comfortable => 34.0,
-        Density::Compact => 28.0,
+        Density::Comfortable => 31.0,
+        Density::Compact => 26.0,
     };
     (logical * scale).round().max(24.0) as u32
 }

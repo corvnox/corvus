@@ -15,6 +15,7 @@ impl CorvusApp {
         self.dismiss_overlays();
         if let Some(target) = super::super::target::context_target_at(self, x, y) {
             self.context = Some(ContextMenuState::open(target, x, y, self.language));
+            self.adjust_context_enabled();
             self.dirty = true;
         }
     }
@@ -27,6 +28,17 @@ impl CorvusApp {
             ContextAction::OpenHere(path) => self.open_folder_tab(path),
             ContextAction::SplitHere { path, axis } => {
                 self.split_active(axis, PaneSpec::local(Some(path)));
+            }
+            ContextAction::CopySelection(pane) => self.copy_selection_for(pane),
+            ContextAction::PasteClipboard(pane) => self.paste_clipboard_for(pane),
+            ContextAction::SplitPane { tab, pane, axis } => {
+                self.focus_pane(tab, pane);
+                let cwd = self.workspace.spec(pane).and_then(|spec| spec.cwd.clone());
+                self.split_active(axis, PaneSpec::local(cwd));
+            }
+            ContextAction::ToggleZoomPane { tab, pane } => {
+                self.focus_pane(tab, pane);
+                self.toggle_zoom();
             }
             other if folder::dispatch(self, &other) => {}
             other if tab::dispatch(self, &other) => {}

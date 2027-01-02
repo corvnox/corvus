@@ -48,6 +48,7 @@ pub struct ThemeSpec {
     pub success: &'static str,
     pub scrim: &'static str,
     pub shadow: &'static str,
+    pub ansi: &'static [&'static str; 16],
 }
 
 impl ThemePreset {

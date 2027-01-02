@@ -2,6 +2,7 @@
 
 //! Validation and decoding of untrusted persisted state into models.
 
+mod extras;
 mod layout;
 mod layouts;
 mod model;

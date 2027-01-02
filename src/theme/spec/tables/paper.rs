@@ -3,6 +3,7 @@
 //! Paper light preset token values.
 
 use super::super::model::ThemeSpec;
+use super::ansi::LIGHT_ANSI;
 
 pub(crate) const PAPER: ThemeSpec = ThemeSpec {
     background: "#faf8f5",
@@ -44,4 +45,5 @@ pub(crate) const PAPER: ThemeSpec = ThemeSpec {
     success: "#1f6b32",
     scrim: "#000000",
     shadow: "#000000",
+    ansi: &LIGHT_ANSI,
 };

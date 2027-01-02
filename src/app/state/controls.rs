@@ -27,7 +27,10 @@ impl CorvusApp {
 
     /// Re-resolves the theme from config tokens and invalidates surfaces.
     pub fn apply_theme(&mut self) {
-        self.theme = ResolvedTheme::resolve(&self.config.theme);
+        self.theme = ResolvedTheme::resolve_with_appearance(&self.config.theme, self.appearance);
+        if self.system_high_contrast {
+            self.theme.high_contrast = true;
+        }
         self.metrics.set_options(&self.config);
         self.invalidate_surfaces();
         self.dirty = true;
@@ -47,7 +50,14 @@ impl CorvusApp {
     #[must_use]
     pub fn display_theme(&self) -> ResolvedTheme {
         match &self.modal {
-            Some(ModalState::Theme(state)) => ResolvedTheme::resolve(&state.working),
+            Some(ModalState::Theme(state)) => {
+                let mut theme =
+                    ResolvedTheme::resolve_with_appearance(&state.working, self.appearance);
+                if self.system_high_contrast {
+                    theme.high_contrast = true;
+                }
+                theme
+            }
             _ => self.theme,
         }
     }
@@ -63,6 +73,9 @@ impl CorvusApp {
     pub fn open_ssh(&mut self) {
         self.context = None;
         self.palette = None;
+        self.welcome = None;
+        self.layouts_panel = None;
+        self.detached = None;
         self.modal = Some(ssh_modal());
         self.dirty = true;
     }

@@ -1,20 +1,18 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-//! Command palette popup painting: panel frame, search field and rows.
+//! Command palette modal: scrim, panel frame and window-style search field.
 
-use window::ui::Canvas;
+use window::ui::{Canvas, Color};
 
-use crate::geometry::Rect;
-use crate::i18n::{keys, text};
 use crate::ui::fonts::UiFonts;
 use crate::ui::hit::HitMap;
 use crate::ui::model::{ChromeModel, PaletteView};
 use crate::ui::palette::Palette;
 
 use super::controls;
+use super::palette_layout::layout;
 use super::palette_rows;
 
-/// Paints the palette search box and filtered command rows.
 pub(crate) fn paint(
     canvas: &mut Canvas,
     hit: &mut HitMap,
@@ -23,78 +21,62 @@ pub(crate) fn paint(
     palette: &Palette,
     fonts: &mut UiFonts,
 ) {
-    let scale = model.scale;
-    let width = ((560.0 * scale).round() as u32)
-        .min(model.width.saturating_sub(40))
-        .max(120);
-    let x = ((model.width.saturating_sub(width)) / 2) as i32;
-    let base_y = ((46.0 * scale).round() as i32).max(8);
-    let slide = ((1.0 - model.motion.overlay) * 8.0 * scale) as i32;
-    let y = base_y + slide;
-    let field_h = (38.0 * scale).round().max(24.0) as u32;
-    let row_h = (32.0 * scale).round().max(22.0) as u32;
-    let visible = view.items.len().min(8);
-    let empty_h = if view.items.is_empty() {
-        (30.0 * scale) as u32
-    } else {
-        0
-    };
-    let total_h = field_h + row_h * visible as u32 + empty_h + (16.0 * scale) as u32;
-    let rect = Rect::new(x, y, width, total_h);
+    let s = model.scale;
+    canvas.fill_rect(
+        0,
+        0,
+        model.width as i32,
+        model.height as i32,
+        Color::rgba(0, 0, 0, if palette.light { 80 } else { 120 }),
+    );
+    let layout = layout(model, view);
+    let r = layout.panel;
     canvas.shadow(
-        x as f32 + 2.0,
-        y as f32 + 6.0,
-        width as f32,
-        total_h as f32,
-        (12.0 * scale).max(4.0),
-        (18.0 * scale).max(6.0),
-        palette.shadow,
+        r.x as f32,
+        r.y as f32 + 8.0 * s,
+        r.width as f32,
+        r.height as f32,
+        (14.0 * s).max(8.0),
+        26.0 * s,
+        palette.shadow.with_alpha(190),
     );
     controls::panel(
         canvas,
-        rect,
+        r,
         palette.popup_bg,
-        palette.border,
-        (10.0 * scale).max(4.0),
+        palette.border.with_alpha(170),
+        (14.0 * s).max(8.0),
     );
-    let pad = (8.0 * scale).round().max(4.0) as i32;
-    let field = Rect::new(
-        rect.x + pad,
-        rect.y + pad,
-        width.saturating_sub(pad as u32 * 2),
-        field_h,
+    let recessed = if palette.light {
+        palette.popup_bg.mix(Color::BLACK, 8)
+    } else {
+        palette.popup_bg.mix(Color::BLACK, 34)
+    };
+    controls::panel(
+        canvas,
+        layout.search,
+        recessed,
+        Color::TRANSPARENT,
+        (8.0 * s).max(5.0),
     );
-    controls::field(
+    let query_color = if view.query.is_empty() {
+        palette.muted
+    } else {
+        palette.fg
+    };
+    let query_text = if view.query.is_empty() {
+        &view.placeholder
+    } else {
+        &view.query
+    };
+    controls::label(
         canvas,
         &mut fonts.body,
-        field,
-        &view.query,
-        true,
-        text(model.lang, keys::context::PALETTE_PLACEHOLDER),
-        palette,
+        query_text,
+        layout.search.x + (12.0 * s) as i32,
+        layout.search.y + (layout.search.height / 2) as i32,
+        query_color,
+        layout.search.width.saturating_sub((24.0 * s) as u32),
     );
-    if view.items.is_empty() {
-        controls::label(
-            canvas,
-            &mut fonts.small,
-            text(model.lang, keys::context::PALETTE_NO_RESULTS),
-            rect.x + pad + 8,
-            field.bottom() + pad + (14.0 * scale) as i32,
-            palette.muted,
-            width.saturating_sub((pad as u32) * 2 + 16),
-        );
-        return;
-    }
-    palette_rows::paint(
-        canvas,
-        hit,
-        view,
-        rect,
-        field.bottom() + pad / 2,
-        row_h,
-        pad,
-        palette,
-        fonts,
-        scale,
-    );
+    palette_rows::paint(canvas, hit, view, &layout, palette, fonts, model, s);
 }

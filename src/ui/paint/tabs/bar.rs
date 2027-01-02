@@ -30,7 +30,8 @@ pub(crate) fn paint(
     }
     let s = model.scale;
     super::super::surface::fill(canvas, bar, palette.terminal_strip_bg, palette);
-    canvas.fill_rect(bar.x, bar.bottom() - 1, bar.width as i32, 1, palette.border);
+    let hairline = palette.border.mix(palette.background, 45);
+    canvas.fill_rect(bar.x, bar.bottom() - 1, bar.width as i32, 1, hairline);
     let pad = (8.0 * s).round().max(4.0) as i32;
     let new_size = (24.0 * s).round().max(24.0) as u32;
     let new_rect = Rect::new(

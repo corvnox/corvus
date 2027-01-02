@@ -22,6 +22,9 @@ pub struct Application {
     pub(super) modifiers: ModifiersState,
     pub(super) failure: Option<CorvusError>,
     pub(super) cursor: Option<winit::window::CursorIcon>,
+    pub(super) theme_is_light: Option<bool>,
+    pub(super) wheel_remainder: f64,
+    pub(super) a11y: crate::app::A11yBridge,
 }
 
 impl Application {
@@ -36,6 +39,9 @@ impl Application {
             modifiers: ModifiersState::empty(),
             failure: None,
             cursor: None,
+            theme_is_light: None,
+            wheel_remainder: 0.0,
+            a11y: crate::app::A11yBridge::default(),
         }
     }
 

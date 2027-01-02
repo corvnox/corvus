@@ -9,7 +9,10 @@ mod model;
 mod store;
 
 pub use decode::{RestoredState, decode, decode_layout_tabs};
-pub use encode::{snapshot, snapshot_full, snapshot_with_window, snapshot_workspace};
+pub use encode::{
+    snapshot, snapshot_complete, snapshot_full, snapshot_tab, snapshot_with_window,
+    snapshot_workspace,
+};
 pub use error::StateError;
 pub use model::{
     PersistedAxis, PersistedKind, PersistedLayout, PersistedNode, PersistedPane, PersistedState,

@@ -5,15 +5,18 @@ use corvnox_types::Rgb8;
 use crate::config::ThemeConfig;
 
 use super::*;
-
 #[test]
 fn berlin_defaults_have_dark_grey_borders_and_black_background() {
     let theme = ResolvedTheme::berlin();
-    assert_eq!(theme.background, Rgb8::new(0, 0, 0));
-    assert_eq!(theme.border, Rgb8::new(0x33, 0x33, 0x33));
-    assert_eq!(theme.divider, Rgb8::new(0x26, 0x26, 0x26));
+    assert_eq!(theme.background, Rgb8::new(0x0e, 0x0f, 0x12));
+    assert_eq!(theme.border, Rgb8::new(0x2a, 0x2d, 0x36));
+    assert_eq!(theme.divider, Rgb8::new(0x22, 0x25, 0x2e));
     assert_eq!(theme.opacity, 1.0);
-    assert_eq!(theme.render_theme().background, Some(Rgb8::new(0, 0, 0)));
+    assert_eq!(
+        theme.render_theme().background,
+        Some(theme.island_surface())
+    );
+    assert_ne!(theme.island_surface(), theme.background);
 }
 
 #[test]
@@ -32,7 +35,7 @@ fn preset_and_explicit_overrides_resolve_correctly() {
     };
     assert_eq!(
         ResolvedTheme::resolve(&bad).border,
-        Rgb8::new(0x33, 0x33, 0x33)
+        Rgb8::new(0x2a, 0x2d, 0x36)
     );
 }
 

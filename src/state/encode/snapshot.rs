@@ -7,7 +7,6 @@ use crate::model::sidebar::SidebarModel;
 use crate::model::workspace::Workspace;
 
 use super::super::model::{PersistedLayout, PersistedState, PersistedWorkspace, STATE_VERSION};
-use super::tab::persist_tab;
 
 /// Captures the workspace hierarchy and sidebar into a sanitized document.
 #[must_use]
@@ -33,10 +32,22 @@ pub fn snapshot_full(
     window: Option<(u32, u32)>,
     layouts: Vec<PersistedLayout>,
 ) -> PersistedState {
+    snapshot_complete(workspace, sidebar, window, layouts, Vec::new())
+}
+
+/// Captures workspace, sidebar, window size, layouts and recent palette actions.
+#[must_use]
+pub fn snapshot_complete(
+    workspace: &Workspace,
+    sidebar: &SidebarModel,
+    window: Option<(u32, u32)>,
+    layouts: Vec<PersistedLayout>,
+    recent_actions: Vec<String>,
+) -> PersistedState {
     let workspaces = workspace
         .spaces
         .iter()
-        .map(|space| persist_space(workspace, space))
+        .map(|space| super::parts::persist_space(workspace, space))
         .collect();
     PersistedState {
         version: STATE_VERSION,
@@ -52,11 +63,16 @@ pub fn snapshot_full(
             .filter(|space| sidebar.collapsed_workspaces.contains(&space.id))
             .map(|space| space.id.get())
             .collect(),
-        favorites: paths_to_strings(&sidebar.favorites),
-        recent: paths_to_strings(&sidebar.recent),
+        favorites: super::parts::paths_to_strings(&sidebar.favorites),
+        recent: super::parts::paths_to_strings(&sidebar.recent),
         workspaces,
         tabs: Vec::new(),
         layouts,
+        recent_actions,
+        window_x: None,
+        window_y: None,
+        default_layout: None,
+        welcome_seen: true,
     }
 }
 
@@ -67,30 +83,5 @@ pub fn snapshot_workspace(
     space_id: WorkspaceId,
 ) -> Option<PersistedWorkspace> {
     let space = workspace.space(space_id)?;
-    Some(persist_space(workspace, space))
-}
-
-fn persist_space(
-    workspace: &Workspace,
-    space: &crate::model::workspace::Space,
-) -> PersistedWorkspace {
-    PersistedWorkspace {
-        id: space.id.get(),
-        title: space.title.clone(),
-        accent: space.accent.clone(),
-        active_tab: space.active_tab.map(|id| id.get()),
-        tabs: space
-            .tabs
-            .iter()
-            .map(|tab| persist_tab(workspace, tab))
-            .collect(),
-    }
-}
-
-fn paths_to_strings(paths: &[std::path::PathBuf]) -> Vec<String> {
-    paths
-        .iter()
-        .filter_map(|path| path.to_str())
-        .map(str::to_owned)
-        .collect()
+    Some(super::parts::persist_space(workspace, space))
 }

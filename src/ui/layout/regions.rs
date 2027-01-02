@@ -64,3 +64,15 @@ pub fn centered_modal(width: u32, height: u32, box_width: u32, box_height: u32) 
     let y = (height.saturating_sub(h) / 2) as i32;
     Rect::new(x, y, w, h)
 }
+
+/// Regions with all chrome hidden (zen mode): panes fill the whole window.
+#[must_use]
+pub fn zen_regions(width: u32, height: u32) -> Regions {
+    Regions {
+        tab_bar: Rect::new(0, 0, width, 0),
+        terminal_tabs: Rect::new(0, 0, 0, 0),
+        sidebar: Rect::new(0, 0, 0, 0),
+        panes: Rect::new(0, 0, width, height),
+        status: Rect::new(0, height as i32, width, 0),
+    }
+}

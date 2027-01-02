@@ -3,6 +3,7 @@
 //! Nord preset token values.
 
 use super::super::model::ThemeSpec;
+use super::ansi::DARK_ANSI;
 
 pub(crate) const NORD: ThemeSpec = ThemeSpec {
     background: "#2e3440",
@@ -44,4 +45,5 @@ pub(crate) const NORD: ThemeSpec = ThemeSpec {
     success: "#a3be8c",
     scrim: "#000000",
     shadow: "#000000",
+    ansi: &DARK_ANSI,
 };

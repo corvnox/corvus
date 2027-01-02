@@ -5,6 +5,10 @@
 mod chrome;
 mod click;
 mod overlay;
+mod overlay_detached;
+mod overlay_files;
+mod overlay_panels;
+mod overlay_settings;
 mod tabs_click;
 mod terminal;
 

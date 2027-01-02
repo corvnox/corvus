@@ -8,8 +8,9 @@ use crate::model::widget::TabWidgetSnapshot;
 use crate::theme::ResolvedTheme;
 
 use super::{
-    ChromeHover, DragOverlay, ModalView, MotionFrame, PaletteView, SidebarView, SplitView,
-    WorkspaceTabsView,
+    ChromeHover, DetachedView, DragOverlay, FilesView, FocusArea, LayoutsView, ModalView,
+    MotionFrame, PaletteView, SettingsView, SidebarView, SplitView, TextOverlay, TooltipView,
+    WelcomeView, WorkspaceTabsView,
 };
 
 /// Everything the paint layer needs for one frame.
@@ -58,4 +59,22 @@ pub struct ChromeModel {
     pub workspace_scroll: i32,
     /// Terminal tab strip horizontal scroll offset in physical pixels.
     pub tab_scroll: i32,
+    /// Terminal text selection, search and scrollbar overlays.
+    pub text: TextOverlay,
+    /// Open workspace files panel.
+    pub files: Option<FilesView>,
+    /// Open settings / keymap overlay.
+    pub settings: Option<SettingsView>,
+    /// Focused chrome area for focus rings.
+    pub focus_area: FocusArea,
+    /// Hovered control tooltip when the delay elapsed.
+    pub tooltip: Option<TooltipView>,
+    /// Open welcome / first-run overlay.
+    pub welcome: Option<WelcomeView>,
+    /// Open visual layout manager overlay.
+    pub layouts: Option<LayoutsView>,
+    /// Open detached sessions overlay.
+    pub detached: Option<DetachedView>,
+    /// Zen mode hides all chrome keeping panes and shortcuts.
+    pub zen: bool,
 }

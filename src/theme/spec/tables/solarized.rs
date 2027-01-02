@@ -3,6 +3,7 @@
 //! Solarized preset token values.
 
 use super::super::model::ThemeSpec;
+use super::ansi::DARK_ANSI;
 
 pub(crate) const SOLARIZED: ThemeSpec = ThemeSpec {
     background: "#002b36",
@@ -44,4 +45,5 @@ pub(crate) const SOLARIZED: ThemeSpec = ThemeSpec {
     success: "#2aa198",
     scrim: "#000000",
     shadow: "#000000",
+    ansi: &DARK_ANSI,
 };

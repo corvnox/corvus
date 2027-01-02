@@ -80,6 +80,15 @@ impl CorvusApp {
                 };
                 self.notice = Some(self.tr(key).to_owned());
             }
+            ConfirmAction::OpenWithSystem(path) => {
+                self.notice = Some(match crate::platform::open_with_system(&path) {
+                    Ok(()) => self.trf(
+                        keys::files::NOTICE_OPENED_SYSTEM,
+                        &[("path", &path.display().to_string())],
+                    ),
+                    Err(error) => self.trf(keys::files::NOTICE_OPEN_FAILED, &[("error", &error)]),
+                });
+            }
         }
         self.dirty = true;
     }

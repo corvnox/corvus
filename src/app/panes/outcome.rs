@@ -12,6 +12,9 @@ use super::super::state::CorvusApp;
 
 pub(super) fn apply_pump_outcome(app: &mut CorvusApp, pane: PaneId, outcome: PumpOutcome) {
     if outcome.dirty {
+        if let Some(state) = app.text.panes.get_mut(&pane) {
+            state.search.invalidate();
+        }
         app.dirty = true;
     }
     if let Some(cwd) = outcome.cwd
@@ -40,14 +43,8 @@ pub(super) fn apply_pump_outcome(app: &mut CorvusApp, pane: PaneId, outcome: Pum
     if outcome.attention && !active {
         app.notice = Some(app.tr(keys::notice::NOTICE_NEW_ACTIVITY).to_owned());
     }
-    if let Some(code) = outcome.exit {
-        app.notice = Some(match code {
-            Some(code) => app.trf(
-                keys::notice::NOTICE_SESSION_EXITED_CODE,
-                &[("code", &code.to_string())],
-            ),
-            None => app.tr(keys::notice::NOTICE_SESSION_EXITED).to_owned(),
-        });
+    if outcome.exit.is_some() {
+        app.auto_close_exited_pane(pane);
         app.dirty = true;
     }
 }

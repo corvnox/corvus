@@ -22,15 +22,17 @@ pub(super) fn paint_selected(
     controls::panel(
         canvas,
         inner,
-        palette.sidebar_row_selected,
-        Color::TRANSPARENT,
+        palette.tab_active_bg,
+        palette.border.mix(palette.background, 30),
         radius,
     );
-    let max_bar = inner.width.saturating_sub(12).max(1) as f32;
-    let bar_w = (24.0 * scale).round().max(12.0).min(max_bar) as u32;
-    let bar_x = inner.x + (inner.width.saturating_sub(bar_w) / 2) as i32;
-    let bar_h = (2.0 * scale).round().max(1.0) as i32;
-    canvas.fill_rect(bar_x, inner.bottom() - bar_h, bar_w as i32, bar_h, accent);
+    let dot = (6.0 * scale).round().max(4.0);
+    canvas.circle(
+        inner.x as f32 + 10.0 * scale,
+        inner.y as f32 + inner.height as f32 / 2.0,
+        dot / 2.0,
+        accent,
+    );
 }
 
 #[allow(clippy::too_many_arguments)]

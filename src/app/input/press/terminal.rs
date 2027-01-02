@@ -24,14 +24,14 @@ pub(super) fn send_terminal_mouse(
     state: ElementState,
     button: MouseButton,
     mods: ModifiersState,
-) {
+) -> bool {
     let Some(inner) = pane_inner_rect(app, pane) else {
-        return;
+        return false;
     };
     let cell = app.metrics.cell;
     let (px, py) = app.pointer;
     let Some(runtime) = app.runtimes.get_mut(&pane) else {
-        return;
+        return false;
     };
     let grid = window::input::MouseGrid::new(cell, runtime.cols as usize, runtime.rows as usize);
     let local = winit::dpi::PhysicalPosition::new(px - inner.x as f64, py - inner.y as f64);
@@ -39,7 +39,9 @@ pub(super) fn send_terminal_mouse(
         && runtime.send_mouse(&event).unwrap_or(false)
     {
         app.dirty = true;
+        return true;
     }
+    false
 }
 
 /// Finds the inner rectangle of a pane in the active layout.

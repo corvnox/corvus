@@ -41,7 +41,7 @@ fn theme_panel_numeric_presets_groups_preview_and_save() {
     assert_eq!(view.groups.len(), 6);
     assert_eq!(view.tokens.len(), 39);
     assert_eq!(view.numeric.len(), 4);
-    assert_eq!(view.contrast.len(), 2);
+    assert_eq!(view.contrast.len(), 3);
     assert!(view.contrast.iter().all(|(_, _, ok)| *ok));
     assert!(
         app.hit

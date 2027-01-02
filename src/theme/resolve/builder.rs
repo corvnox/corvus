@@ -5,7 +5,8 @@
 use corvnox_types::Rgb8;
 
 use crate::config::ThemeConfig;
-use crate::theme::parse_hex;
+use crate::platform::SystemAppearance;
+use crate::theme::{ThemeMode, ThemePreset, parse_hex};
 
 use super::model::ResolvedTheme;
 
@@ -13,7 +14,14 @@ impl ResolvedTheme {
     /// Resolves preset tokens overlaid with explicit config overrides.
     #[must_use]
     pub fn resolve(config: &ThemeConfig) -> Self {
-        let spec = config.preset.spec();
+        Self::resolve_with_appearance(config, SystemAppearance::Unknown)
+    }
+
+    /// Resolves using the explicit dark/light/auto mode and OS appearance.
+    #[must_use]
+    pub fn resolve_with_appearance(config: &ThemeConfig, appearance: SystemAppearance) -> Self {
+        let preset = effective_preset(config, appearance);
+        let spec = preset.spec();
         let c = |over: &Option<String>, base: &str| -> Rgb8 {
             let raw = over.as_deref().unwrap_or(base);
             let rgb = parse_hex(raw)
@@ -61,13 +69,31 @@ impl ResolvedTheme {
             success: c(&config.success, spec.success),
             scrim: c(&config.scrim, spec.scrim),
             shadow: c(&config.shadow, spec.shadow),
+            ansi: std::array::from_fn(|index| {
+                let over = config.ansi.get(&index.to_string()).cloned();
+                c(&over, spec.ansi.get(index).copied().unwrap_or("#000000"))
+            }),
             opacity: config.opacity.clamp(0.2, 1.0),
             radius: config.radius,
             divider_visual_width: config.divider_visual_width.clamp(1, 8),
             divider_radius: config.divider_radius.clamp(0, 8),
             background_mode: config.background_mode,
             high_contrast: config.high_contrast,
-            preset_name: config.preset.as_str(),
+            preset_name: preset.as_str(),
         }
+    }
+}
+
+/// Effective preset for the configured mode and OS appearance.
+#[must_use]
+pub fn effective_preset(config: &ThemeConfig, appearance: SystemAppearance) -> ThemePreset {
+    match config.mode {
+        None => config.preset,
+        Some(ThemeMode::Dark) => config.dark_preset,
+        Some(ThemeMode::Light) => config.light_preset,
+        Some(ThemeMode::Auto) => match appearance {
+            SystemAppearance::Light => config.light_preset,
+            SystemAppearance::Dark | SystemAppearance::Unknown => config.dark_preset,
+        },
     }
 }

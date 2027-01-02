@@ -4,9 +4,8 @@
 
 use std::sync::Arc;
 
-use winit::dpi::LogicalSize;
+use winit::dpi::{LogicalPosition, Position};
 use winit::event_loop::{ActiveEventLoop, ControlFlow};
-use winit::window::Window;
 
 use window::gpu::GpuPresenter;
 
@@ -16,13 +15,13 @@ use super::state::Application;
 
 impl Application {
     pub(super) fn start(&mut self, event_loop: &ActiveEventLoop) -> Result<(), CorvusError> {
-        let attributes = Window::default_attributes()
-            .with_title("Corvus")
-            .with_inner_size(LogicalSize::new(
-                self.app.size.0 as f64,
-                self.app.size.1 as f64,
-            ))
-            .with_min_inner_size(LogicalSize::new(640.0, 420.0));
+        let mut attributes = super::super::native::window_attributes(&self.app);
+        if let Some((x, y)) = self.app.window_pos {
+            attributes = attributes.with_position(Position::Logical(LogicalPosition::new(
+                f64::from(x),
+                f64::from(y),
+            )));
+        }
         let window = event_loop
             .create_window(attributes)
             .map_err(|error| CorvusError::Window(error.to_string()))?;

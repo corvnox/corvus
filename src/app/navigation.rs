@@ -4,12 +4,13 @@
 
 use crate::model::ids::{PaneId, TabId};
 
-use super::state::CorvusApp;
+use super::state::{CorvusApp, FocusArea};
 
 impl CorvusApp {
     /// Focuses a tab by id.
     pub fn focus_tab(&mut self, tab: TabId) {
         self.scroll.tab = 0;
+        self.focus_area = FocusArea::Tabs;
         if self.workspace.focus_tab(tab) {
             self.dirty = true;
             self.persist();
@@ -18,6 +19,7 @@ impl CorvusApp {
 
     /// Focuses a pane inside its tab and activates the tab.
     pub fn focus_pane(&mut self, tab: TabId, pane: PaneId) {
+        self.focus_area = FocusArea::Pane;
         if self.workspace.focus_pane(tab, pane) {
             self.dirty = true;
             self.persist();

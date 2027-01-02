@@ -3,6 +3,7 @@
 //! Corvus winit + wgpu host.
 
 mod application;
+mod native;
 mod run;
 
 pub use run::run;

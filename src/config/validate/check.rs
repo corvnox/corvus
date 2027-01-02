@@ -19,6 +19,7 @@ impl CorvusConfig {
         super::theme::validate_theme(&self.theme)?;
         super::theme::validate_ssh(&self.ssh)?;
         super::super::shortcuts::validate_shortcuts(&self.shortcuts)?;
+        super::files::validate_files(self)?;
         super::profiles::validate_cursor(self)?;
         super::profiles::validate_profiles(&self.profiles)
     }

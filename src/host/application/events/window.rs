@@ -54,15 +54,33 @@ impl Application {
             }
             WindowEvent::MouseWheel { delta, .. } => {
                 let lines = match delta {
-                    MouseScrollDelta::LineDelta(_, y) => y.round() as i32,
-                    MouseScrollDelta::PixelDelta(position) => (position.y / 40.0).round() as i32,
+                    MouseScrollDelta::LineDelta(_, y) if y.is_finite() => y.round() as i32,
+                    MouseScrollDelta::PixelDelta(position) if position.y.is_finite() => {
+                        self.wheel_remainder += position.y / 40.0;
+                        let whole = self.wheel_remainder.trunc();
+                        self.wheel_remainder -= whole;
+                        whole as i32
+                    }
+                    _ => 0,
                 };
-                self.app.on_wheel(lines);
+                if lines != 0 {
+                    self.app.on_wheel(lines);
+                }
+            }
+            WindowEvent::Moved(position) => {
+                let scale = self.app.scale.max(0.1);
+                let x = (position.x as f64 / scale).round() as i32;
+                let y = (position.y as f64 / scale).round() as i32;
+                if (-16_384..=16_384).contains(&x) && (-16_384..=16_384).contains(&y) {
+                    self.app.window_pos = Some((x, y));
+                }
             }
             WindowEvent::Focused(focused) => {
                 if !focused {
                     self.app.chrome_drag = None;
                     self.app.pending_click = None;
+                } else {
+                    self.app.poll_system_appearance();
                 }
                 self.forward_focus(focused);
             }

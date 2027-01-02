@@ -70,7 +70,7 @@ impl CorvusApp {
     }
 }
 
-fn quote_path(path: &Path) -> Option<String> {
+pub(crate) fn quote_path(path: &Path) -> Option<String> {
     let raw = path.to_str()?;
     if raw.is_empty() || raw.len() > 4096 || raw.chars().any(char::is_control) {
         return None;

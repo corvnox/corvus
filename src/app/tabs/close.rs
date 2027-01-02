@@ -9,6 +9,10 @@ use super::super::state::CorvusApp;
 impl CorvusApp {
     /// Closes a tab and drops its pane runtimes.
     pub fn close_tab(&mut self, tab_id: TabId) {
+        if let Some(tab) = crate::state::snapshot_tab(&self.workspace, tab_id) {
+            let workspace = self.workspace.space_of_tab(tab_id);
+            self.push_closed(crate::app::reopen::ClosedItem::Tab { workspace, tab });
+        }
         let panes = self
             .workspace
             .tab(tab_id)
@@ -56,7 +60,7 @@ impl CorvusApp {
         }
     }
 
-    fn after_close(&mut self) {
+    pub(super) fn after_close(&mut self) {
         self.ensure_tab();
         self.dirty = true;
         self.persist();

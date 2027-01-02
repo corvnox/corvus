@@ -30,10 +30,11 @@ pub(super) fn paint(
     let header_h = (24.0 * s).round().max(24.0) as i32;
     let gap = (8.0 * s).round().max(4.0) as u32;
     let col_w = area.width.saturating_sub(gap) / 2;
-    let label_w = (96.0 * s).round().max(60.0) as u32;
+    let label_w = (128.0 * s).round().max(72.0) as u32;
     let swatch = (10.0 * s).round().max(6.0) as u32;
     let scroll = (view.scroll.max(0) as f32 * s).round() as i32;
     let mut y = area.y - scroll;
+    y = super::ansi::paint(canvas, hit, view, area, y, palette, fonts, model);
     for (group_index, (key, start, count)) in THEME_GROUPS.iter().enumerate() {
         if y + header_h > area.y && y < area.bottom() {
             let collapsed = view.collapsed.get(group_index).copied().unwrap_or(false);

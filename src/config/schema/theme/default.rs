@@ -10,6 +10,10 @@ impl Default for ThemeConfig {
     fn default() -> Self {
         Self {
             preset: ThemePreset::Berlin,
+            mode: None,
+            light_preset: ThemePreset::Paper,
+            dark_preset: ThemePreset::Berlin,
+            ansi: std::collections::BTreeMap::new(),
             background: None,
             ui_background: None,
             pane_bg: None,
@@ -50,7 +54,7 @@ impl Default for ThemeConfig {
             scrim: None,
             shadow: None,
             opacity: 1.0,
-            radius: 8,
+            radius: 10,
             divider_visual_width: 1,
             divider_radius: 0,
             background_mode: BackgroundMode::Solid,

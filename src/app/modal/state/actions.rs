@@ -2,6 +2,8 @@
 
 //! Confirmation and prompt modal state containers.
 
+use std::path::PathBuf;
+
 use crate::model::ids::{PaneId, TabId, WorkspaceId};
 
 /// Pending action confirmed by the generic confirm dialog.
@@ -35,6 +37,8 @@ pub enum ConfirmAction {
         /// Quoted text to paste.
         text: String,
     },
+    /// Open a file with the OS default application after confirmation.
+    OpenWithSystem(PathBuf),
 }
 
 /// Generic confirmation dialog state.

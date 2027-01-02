@@ -13,6 +13,7 @@ mod theme_edit;
 mod theme_files;
 mod theme_hit;
 mod theme_ops;
+mod theme_pick;
 
 pub use edit_keys::{modal_backspace, modal_text};
 pub use enter::modal_enter;

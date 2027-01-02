@@ -16,6 +16,7 @@ pub(super) fn theme_hit(app: &mut CorvusApp, hit: &ModalHit) -> bool {
     match hit {
         ModalHit::ThemePreset(preset) => {
             if let Some(ModalState::Theme(state)) = app.modal.as_mut() {
+                state.working.mode = None;
                 state.working.preset = *preset;
                 state.working.clear_overrides();
                 state.focus = None;
@@ -47,6 +48,9 @@ pub(super) fn theme_hit(app: &mut CorvusApp, hit: &ModalHit) -> bool {
                 state.error = None;
             }
         }
+        ModalHit::ThemeAnsi(index) => super::theme_pick::ansi_hit(app, *index),
+        ModalHit::ThemeOption(index) => super::theme_pick::option_hit(app, *index),
+        ModalHit::ThemeColorPick(choice) => super::theme_pick::color_pick(app, *choice),
         ModalHit::ThemeNumericDec(index) | ModalHit::ThemeNumericInc(index) => {
             if let Some(ModalState::Theme(state)) = app.modal.as_mut()
                 && *index < NUMERIC_COUNT

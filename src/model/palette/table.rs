@@ -16,7 +16,7 @@ const fn cmd(action: CommandAction, title_key: &'static str, shortcut: &'static 
     }
 }
 
-pub(super) const CATALOG: [Command; 21] = [
+pub(super) const CATALOG: [Command; 37] = [
     cmd(NewWorkspace, k::PALETTE_CMD_NEW_WORKSPACE, "Ctrl+Shift+N"),
     cmd(CloseWorkspace, k::PALETTE_CMD_CLOSE_WORKSPACE, ""),
     cmd(NextWorkspace, k::PALETTE_CMD_NEXT_WORKSPACE, "Ctrl+Alt+Tab"),
@@ -41,5 +41,21 @@ pub(super) const CATALOG: [Command; 21] = [
     cmd(PreviousPane, k::PALETTE_CMD_PREV_PANE, "Ctrl+Shift+["),
     cmd(ExportScrollback, k::PALETTE_CMD_EXPORT, ""),
     cmd(PasteClipboard, k::PALETTE_CMD_PASTE, "Ctrl+Shift+V"),
+    cmd(CopySelection, k::PALETTE_CMD_COPY_SELECTION, "Ctrl+Shift+C"),
+    cmd(ToggleCopyMode, k::PALETTE_CMD_COPY_MODE, "Ctrl+Shift+Space"),
+    cmd(SearchScrollback, k::PALETTE_CMD_SEARCH, "Ctrl+Shift+F"),
+    cmd(OpenQuickOpen, k::PALETTE_CMD_QUICK_OPEN, "Ctrl+P"),
+    cmd(OpenFilesPanel, k::PALETTE_CMD_FILES, "Ctrl+Shift+O"),
+    cmd(OpenLauncher, k::PALETTE_CMD_LAUNCHER, "Ctrl+Shift+A"),
+    cmd(OpenFolderPicker, k::PALETTE_CMD_OPEN_FOLDER, ""),
+    cmd(OpenFilePicker, k::PALETTE_CMD_OPEN_FILE, ""),
+    cmd(OpenSettings, k::PALETTE_CMD_SETTINGS, "Ctrl+Shift+,"),
+    cmd(OpenKeymap, k::PALETTE_CMD_KEYMAP, ""),
+    cmd(OpenWelcome, k::PALETTE_CMD_WELCOME, "F1"),
+    cmd(ReopenClosed, k::PALETTE_CMD_REOPEN, ""),
+    cmd(ManageLayouts, k::PALETTE_CMD_LAYOUTS, ""),
+    cmd(OpenDetachedSessions, k::PALETTE_CMD_DETACHED, ""),
+    cmd(ToggleFullscreen, k::PALETTE_CMD_FULLSCREEN, "F11"),
+    cmd(ToggleZen, k::PALETTE_CMD_ZEN, "Ctrl+Shift+Z"),
     cmd(Quit, k::PALETTE_CMD_QUIT, "Ctrl+Shift+Q"),
 ];

@@ -5,9 +5,11 @@
 mod anim;
 mod app;
 mod drag;
+mod focus;
 mod scroll;
 
 pub use anim::{AnimState, FocusSnapshot};
 pub use app::CorvusApp;
 pub use drag::DragState;
+pub use focus::FocusArea;
 pub use scroll::ScrollState;

@@ -5,6 +5,7 @@
 mod close;
 mod connect;
 mod destination;
+mod exited;
 mod open;
 mod profile;
 mod ssh;

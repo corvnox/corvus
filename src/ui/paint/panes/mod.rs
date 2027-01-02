@@ -5,6 +5,8 @@
 mod borders;
 mod divider;
 mod frame;
+mod island_divider;
+mod pane_frame;
 mod placeholder;
 mod placeholder_text;
 

@@ -16,7 +16,11 @@ impl CorvusApp {
         let Some(tab) = self.workspace.active() else {
             return;
         };
-        let pane = tab.active_pane;
+        self.paste_clipboard_for(tab.active_pane);
+    }
+
+    /// Reads clipboard text and opens a paste confirmation for `pane`.
+    pub fn paste_clipboard_for(&mut self, pane: crate::model::ids::PaneId) {
         let text = match arboard::Clipboard::new().and_then(|mut clipboard| clipboard.get_text()) {
             Ok(text) if !text.is_empty() => text,
             _ => {

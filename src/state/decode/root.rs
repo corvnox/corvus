@@ -4,12 +4,11 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use crate::model::ids::WorkspaceId;
-use crate::model::workspace::{MAX_PANES, MAX_TABS, MAX_WORKSPACES, Workspace};
-
 use super::super::error::StateError;
 use super::super::model::{PersistedState, PersistedWorkspace, STATE_VERSION};
 use super::model::RestoredState;
+use crate::model::ids::WorkspaceId;
+use crate::model::workspace::{MAX_PANES, MAX_TABS, MAX_WORKSPACES, Workspace};
 
 /// Validates and converts persisted state into live models.
 pub fn decode(state: PersistedState) -> Result<RestoredState, StateError> {
@@ -85,10 +84,17 @@ pub fn decode(state: PersistedState) -> Result<RestoredState, StateError> {
         &seen_spaces,
     )?;
     let layouts = super::layouts::decode_layouts(&state.layouts, &seen_spaces)?;
+    let recent_actions = super::extras::decode_recent(state.recent_actions);
+    let window_pos = super::extras::decode_window_pos(state.window_x, state.window_y)?;
+    let default_layout = super::extras::decode_default_layout(state.default_layout);
     Ok(RestoredState {
         workspace,
         sidebar,
         window_size,
         layouts,
+        recent_actions,
+        window_pos,
+        default_layout,
+        welcome_seen: state.welcome_seen,
     })
 }

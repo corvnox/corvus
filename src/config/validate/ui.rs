@@ -13,6 +13,8 @@ pub(super) fn validate_ui(config: &CorvusConfig) -> Result<(), ConfigError> {
     in_range_u32("ui.terminal_tab_height", ui.terminal_tab_height, 24, 64)?;
     in_range_u32("ui.border_width", ui.border_width, 0, 12)?;
     in_range_u32("ui.divider_width", ui.divider_width, 2, 16)?;
+    in_range_u32("ui.pane_gap", ui.pane_gap, 2, 24)?;
+    in_range_u32("ui.pane_radius", ui.pane_radius, 0, 24)?;
     let font = &config.font;
     if !font.size.is_finite() || !(6.0..=32.0).contains(&font.size) {
         return Err(ConfigError::new("font.size must be in 6.0..=32.0"));
